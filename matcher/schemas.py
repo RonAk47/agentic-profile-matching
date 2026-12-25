@@ -317,6 +317,16 @@ class Recommendation(_Model):
     improvement_suggestions: list[ShortText] = Field(default_factory=list, max_length=6)
 
 
+class InterviewQuestion(_Model):
+    question: ShortText
+    targets: ShortText = Field(description="The requirement or gap this question probes")
+    rationale: ShortText = Field("", description="Why this matters for this candidate")
+
+
+class InterviewQuestions(_Model):
+    questions: list[InterviewQuestion] = Field(min_length=3, max_length=8)
+
+
 class RankChange(_Model):
     candidate_id: CandidateId
     name: ShortText

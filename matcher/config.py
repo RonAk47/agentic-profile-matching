@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     low_quality_threshold: float = Field(0.5, ge=0.0, le=1.0)  # see loaders.text_quality
     max_report_bytes: int = Field(1_000_000, gt=0)
     search_max_results: int = Field(20, ge=1, le=100)
+    max_jd_chars: int = Field(20_000, ge=500)
 
     w_must: float = 0.45
     w_nice: float = 0.15
