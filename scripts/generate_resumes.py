@@ -47,9 +47,6 @@ REFERENCE_YEAR = 2026  # "Present" in every resume; fixed so output never depend
 FORMATS = ("pdf", "docx", "md", "txt")
 FIXED_TIMESTAMP = datetime(2026, 1, 1, tzinfo=UTC)
 
-# ---------------------------------------------------------------------------
-# Vocabulary (all fictional)
-# ---------------------------------------------------------------------------
 
 FIRST = [
     "Ava",
@@ -295,11 +292,6 @@ FAMILIES: dict[str, Family] = {
 FAMILY_COUNTS = {"frontend": 18, "backend": 20, "data": 12, "ml": 14, "devops": 16, "mobile_qa": 10}
 
 
-# ---------------------------------------------------------------------------
-# Spec model
-# ---------------------------------------------------------------------------
-
-
 @dataclass
 class Job:
     title: str
@@ -523,11 +515,6 @@ HANDCRAFTED: list[tuple[str, Overrides]] = [
 ]
 
 
-# ---------------------------------------------------------------------------
-# Spec building (pure, seeded)
-# ---------------------------------------------------------------------------
-
-
 def _seniority_prefix(years: float) -> str:
     if years < 2:
         return "Junior "
@@ -665,11 +652,6 @@ def build_specs(seed: int = 42, count: int = 90) -> list[ResumeSpec]:
             spec.table_layout = docx_seen % 3 == 0  # a third use a layout table
             docx_seen += 1
     return specs
-
-
-# ---------------------------------------------------------------------------
-# Rendering
-# ---------------------------------------------------------------------------
 
 
 def _fmt_year(y: float) -> str:

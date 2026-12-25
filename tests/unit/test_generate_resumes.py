@@ -1,8 +1,6 @@
 """Unit tests for the synthetic resume generator (scripts/generate_resumes.py)."""
 
-import importlib.util
 import json
-import sys
 from collections import Counter
 from pathlib import Path
 
@@ -11,12 +9,9 @@ import pypdf
 import pytest
 
 from matcher.schemas import CandidateProfile
+from tests.generator import load_generator
 
-_PATH = Path(__file__).resolve().parents[2] / "scripts" / "generate_resumes.py"
-_spec = importlib.util.spec_from_file_location("generate_resumes", _PATH)
-gen = importlib.util.module_from_spec(_spec)
-sys.modules["generate_resumes"] = gen  # dataclasses need the module registered
-_spec.loader.exec_module(gen)
+gen = load_generator()
 
 
 @pytest.fixture(scope="module")

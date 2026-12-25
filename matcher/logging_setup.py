@@ -1,9 +1,4 @@
-"""Structured logging.
-
-`key=value` lines are easy to grep and parse. Call `configure_logging()` once at process
-entry (scripts, Streamlit app); library modules just use `logging.getLogger(__name__)`.
-Never log resume text or secrets: log `candidate_id`s and counts instead.
-"""
+"""key=value logging. Never log resume text or secrets, only ids and counts."""
 
 from __future__ import annotations
 

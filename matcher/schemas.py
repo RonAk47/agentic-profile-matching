@@ -1,12 +1,6 @@
-"""Domain model (PLAN §4.1). Every LLM output and tool input is validated against these.
+"""Domain model. Every LLM output and tool input is validated against these.
 
-Design notes:
-- Skills are stored in canonical form (`canonical_skill`) so "ReactJS", "React.js" and
-  "react" compare equal everywhere: in requirements, profiles, scoring and diffs.
-- Free-text fields carry length limits: resume and JD text is untrusted input (D9), and
-  bounded fields keep a misbehaving LLM from bloating state.
-- Requirement edits are expressed as a structured `RequirementsPatch` applied
-  deterministically, so refinement never silently drops requirements (PLAN §4.5).
+Skills are kept in canonical form so "ReactJS" and "react" compare equal everywhere.
 """
 
 from __future__ import annotations
@@ -24,10 +18,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-
-# ---------------------------------------------------------------------------
-# Skill normalisation
-# ---------------------------------------------------------------------------
 
 # alias -> canonical. Keys are already lower-cased and whitespace-collapsed.
 SKILL_ALIASES: dict[str, str] = {
@@ -91,7 +81,6 @@ Unit = Annotated[float, Field(ge=0.0, le=1.0)]
 
 
 def _canonical_unique(skills: list[str]) -> list[str]:
-    """Canonicalise and de-duplicate, keeping first-seen order (stable output)."""
     seen: dict[str, None] = {}
     for s in skills:
         seen.setdefault(canonical_skill(s), None)
@@ -103,11 +92,6 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# ---------------------------------------------------------------------------
-# Enums
-# ---------------------------------------------------------------------------
-
-
 class Seniority(StrEnum):
     JUNIOR = "junior"
     MID = "mid"
@@ -116,7 +100,7 @@ class Seniority(StrEnum):
 
 
 class Intent(StrEnum):
-    """Router output: which path the graph takes for a user turn (PLAN §4.2)."""
+    """Router output: which path the graph takes for a user turn."""
 
     NEW_SEARCH = "new_search"
     REFINE = "refine"
@@ -137,11 +121,6 @@ class Decision(StrEnum):
     HIRE = "HIRE"
     BORDERLINE = "BORDERLINE"
     NO_HIRE = "NO_HIRE"
-
-
-# ---------------------------------------------------------------------------
-# Requirements
-# ---------------------------------------------------------------------------
 
 
 class SkillRequirement(_Model):
@@ -185,7 +164,7 @@ def _dedupe_reqs(reqs: list[SkillRequirement]) -> list[SkillRequirement]:
 
 
 class RequirementsPatch(_Model):
-    """A structured edit to `Requirements` (Part B refinement). Unset fields mean 'no change'."""
+    """A structured edit to `Requirements`. Unset fields mean no change."""
 
     add_must_have: list[SkillRequirement] = Field(default_factory=list, max_length=10)
     add_nice_to_have: list[SkillRequirement] = Field(default_factory=list, max_length=10)
@@ -243,21 +222,14 @@ class RequirementsPatch(_Model):
 
 
 class RequirementsChange(_Model):
-    """One entry in `requirements_history`: what changed, and why."""
-
     version: int = Field(ge=1)
     patch: RequirementsPatch
     summary: ShortText
     at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
-# ---------------------------------------------------------------------------
-# Candidates
-# ---------------------------------------------------------------------------
-
-
 class CandidateProfile(_Model):
-    """Structured profile extracted once at ingest and cached in profiles.json (Phase 3)."""
+    """Extracted once at ingest and cached in profiles.json."""
 
     candidate_id: CandidateId
     name: ShortText
@@ -285,8 +257,6 @@ class CandidateProfile(_Model):
 
 
 class CandidateMatch(_Model):
-    """Round 0 retrieval hit: a candidate and its semantic similarity to the JD."""
-
     candidate_id: CandidateId
     semantic_similarity: Unit
 
@@ -299,8 +269,6 @@ class ScoreBreakdown(_Model):
 
 
 class CandidateScore(_Model):
-    """A ranked shortlist entry with its full score breakdown and reasoning (Part A)."""
-
     candidate_id: CandidateId
     name: ShortText
     rank: int = Field(ge=1)
@@ -328,8 +296,7 @@ class RequirementAssessment(_Model):
 
 
 class DeepAnalysis(_Model):
-    """Round 2 output for one candidate. `error` set means the analysis failed and the
-    candidate keeps its Round 1 score (graceful degradation, PLAN §5)."""
+    """Round 2 output. If `error` is set the candidate keeps its Round 1 score."""
 
     candidate_id: CandidateId
     assessments: list[RequirementAssessment] = Field(default_factory=list, max_length=30)
@@ -341,7 +308,7 @@ class DeepAnalysis(_Model):
 
 
 class Recommendation(_Model):
-    """Round 3: deterministic decision, LLM-written rationale (PLAN §4.3)."""
+    """Round 3: the decision is rule-based, the rationale is LLM-written."""
 
     candidate_id: CandidateId
     decision: Decision
@@ -351,8 +318,6 @@ class Recommendation(_Model):
 
 
 class RankChange(_Model):
-    """One row of the re-rank diff (`scoring.diff_rankings`)."""
-
     candidate_id: CandidateId
     name: ShortText
     movement: Literal["up", "down", "same", "new", "dropped"]

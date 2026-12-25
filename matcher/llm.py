@@ -1,15 +1,7 @@
-"""LLM factory: Groq primary, OpenRouter fallback (PLAN D6, D6a).
+"""Groq first, OpenRouter as fallback.
 
-Why helpers instead of returning one chat model: `.with_fallbacks()` returns a Runnable
-that no longer exposes `bind_tools` / `with_structured_output`. So we configure each
-provider first, then wrap with fallbacks. Callers use:
-
-    structured_llm(MySchema).invoke(messages)   # -> MySchema instance
-    tool_llm(tools).invoke(messages)            # -> AIMessage with tool_calls
-    chat_llm().invoke(messages)                 # -> AIMessage
-
-Each provider client retries transient errors (incl. HTTP 429) with exponential backoff;
-if the primary still fails, the call falls through to the next provider.
+Fallbacks are applied after `bind_tools` / `with_structured_output`, because the
+wrapped Runnable no longer has those methods.
 """
 
 from __future__ import annotations
@@ -30,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 class LLMConfigError(RuntimeError):
-    """Raised when no LLM provider is configured."""
+    pass
 
 
 @lru_cache(maxsize=1)
@@ -93,7 +85,6 @@ def _with_fallbacks(
 
 
 def chat_llm(settings: Settings | None = None) -> Runnable:
-    """Plain chat completion with provider fallback."""
     return _with_fallbacks(lambda m: m, settings)
 
 
@@ -108,5 +99,5 @@ def tool_llm(tools: Sequence[Any], settings: Settings | None = None) -> Runnable
 
 
 def provider_models(settings: Settings | None = None) -> list[BaseChatModel]:
-    """Individual provider models (used by the smoke check to test each one in isolation)."""
+    """Each provider on its own, for the smoke check."""
     return _build_providers(settings or get_settings())

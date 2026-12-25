@@ -15,6 +15,7 @@ dependencies = [
     "langchain-groq>=1.0,<2",
     "langchain-openai>=1.0,<2",
     "chromadb>=1.0,<2",
+    "tokenizers<1",  # chroma's MiniLM embedder calls an API removed in tokenizers 1.0
     "pydantic>=2.9,<3",
     "pydantic-settings>=2.6,<3",
     "tenacity>=9,<10",
@@ -47,5 +48,6 @@ ignore = ["S101"]  # assert is fine in tests
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra -m 'not integration'"
 markers = ["integration: hits real LLM providers (needs API keys; run with -m integration)"]

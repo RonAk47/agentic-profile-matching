@@ -1,9 +1,4 @@
-"""Application settings, loaded from environment variables and `.env`.
-
-All tunables (models, scoring weights, thresholds, paths) live here so behaviour can be
-changed without touching code. Secrets are held as `SecretStr` so they never appear in
-reprs or logs.
-"""
+"""Settings from env vars and `.env`."""
 
 from __future__ import annotations
 
@@ -23,7 +18,6 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # --- LLM providers (D6) ---
     groq_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
@@ -33,20 +27,24 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(60.0, gt=0)
     llm_max_retries: int = Field(3, ge=0, le=10)
 
-    # --- Free-tier throttling (D6a) ---
     llm_requests_per_second: float = Field(0.5, gt=0)  # ~30 RPM, Groq free-tier ceiling
     max_concurrency: int = Field(3, ge=1, le=10)
 
-    # --- Paths ---
     data_dir: Path = PROJECT_ROOT / "data"
 
-    # --- Round 1 scoring weights (PLAN §4.3); must sum to 1 ---
+    max_file_bytes: int = Field(5_000_000, gt=0)  # reject before parsing
+    max_docx_uncompressed_bytes: int = Field(50_000_000, gt=0)  # zip-bomb guard
+    max_pdf_pages: int = Field(20, ge=1)
+    max_text_chars: int = Field(50_000, ge=1_000)  # extracted text is truncated past this
+    low_quality_threshold: float = Field(0.5, ge=0.0, le=1.0)  # see loaders.text_quality
+    max_report_bytes: int = Field(1_000_000, gt=0)
+    search_max_results: int = Field(20, ge=1, le=100)
+
     w_must: float = 0.45
     w_nice: float = 0.15
     w_exp: float = 0.20
     w_sem: float = 0.20
 
-    # --- Screening thresholds ---
     shortlist_size: int = Field(10, ge=1, le=25)
     hire_threshold: float = 0.75
     borderline_threshold: float = 0.55
@@ -73,6 +71,10 @@ class Settings(BaseSettings):
     @property
     def profiles_path(self) -> Path:
         return self.data_dir / "profiles.json"
+
+    @property
+    def reports_dir(self) -> Path:
+        return self.data_dir / "reports"
 
     @property
     def chroma_dir(self) -> Path:
