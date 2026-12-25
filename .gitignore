@@ -1,0 +1,34 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+
+# --- Personal data: real resumes and anything derived from them ---
+# Real candidate CVs contain PII; keep them local only.
+data/originals/
+data/resumes/*
+!data/resumes/.gitkeep
+data/profiles.json
+data/chroma/
+reports/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Streamlit local secrets ---
+.streamlit/secrets.toml

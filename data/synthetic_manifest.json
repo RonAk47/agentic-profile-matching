@@ -1,0 +1,2557 @@
+{
+  "seed": 42,
+  "count": 90,
+  "reference_year": 2026,
+  "candidates": [
+    {
+      "candidate_id": "syn_001_ruth_quintero",
+      "file": "syn_001_ruth_quintero.pdf",
+      "name": "Ruth Quintero",
+      "family": "frontend",
+      "total_years": 7,
+      "skills": [
+        "accessibility",
+        "css",
+        "docker",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "redux",
+        "storybook",
+        "typescript",
+        "vite"
+      ],
+      "skill_years": {
+        "react": 7.0,
+        "typescript": 7.0,
+        "redux": 7.0,
+        "vite": 4.4,
+        "html": 4.4,
+        "accessibility": 2.6,
+        "javascript": 4.4,
+        "css": 2.6,
+        "docker": 4.4,
+        "storybook": 2.6
+      },
+      "tags": [
+        "golden",
+        "react_senior"
+      ]
+    },
+    {
+      "candidate_id": "syn_002_chloe_delacroix",
+      "file": "syn_002_chloe_delacroix.pdf",
+      "name": "Chloe Delacroix",
+      "family": "frontend",
+      "total_years": 6,
+      "skills": [
+        "aws",
+        "css",
+        "cypress",
+        "figma",
+        "graphql",
+        "html",
+        "javascript",
+        "jest",
+        "next.js",
+        "react",
+        "typescript"
+      ],
+      "skill_years": {
+        "react": 6.0,
+        "typescript": 6.0,
+        "next.js": 6.0,
+        "html": 4.2,
+        "figma": 3.6,
+        "cypress": 3.6,
+        "css": 4.2,
+        "aws": 6.0,
+        "jest": 2.4,
+        "javascript": 2.4,
+        "graphql": 2.4
+      },
+      "tags": [
+        "golden",
+        "react_senior"
+      ]
+    },
+    {
+      "candidate_id": "syn_003_victor_kowalski",
+      "file": "syn_003_victor_kowalski.docx",
+      "name": "Victor Kowalski",
+      "family": "frontend",
+      "total_years": 8.5,
+      "skills": [
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "jest",
+        "node.js",
+        "react",
+        "redux",
+        "storybook",
+        "typescript"
+      ],
+      "skill_years": {
+        "react": 8.5,
+        "typescript": 8.5,
+        "graphql": 8.5,
+        "redux": 7.0,
+        "css": 2.5,
+        "cypress": 4.1,
+        "html": 4.0,
+        "node.js": 6.0,
+        "storybook": 3.1,
+        "jest": 4.4,
+        "javascript": 4.5
+      },
+      "tags": [
+        "golden",
+        "react_senior"
+      ]
+    },
+    {
+      "candidate_id": "syn_004_noah_fischer",
+      "file": "syn_004_noah_fischer.md",
+      "name": "Noah Fischer",
+      "family": "frontend",
+      "total_years": 4,
+      "skills": [
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "next.js",
+        "node.js",
+        "react",
+        "typescript",
+        "vite",
+        "webpack"
+      ],
+      "skill_years": {
+        "react": 4.0,
+        "typescript": 4.0,
+        "cypress": 1.8,
+        "webpack": 4.0,
+        "html": 1.8,
+        "javascript": 4.0,
+        "css": 2.2
+      },
+      "tags": [
+        "golden",
+        "alias_react"
+      ]
+    },
+    {
+      "candidate_id": "syn_005_marco_quintero",
+      "file": "syn_005_marco_quintero.pdf",
+      "name": "Marco Quintero",
+      "family": "frontend",
+      "total_years": 2.5,
+      "skills": [
+        "css",
+        "graphql",
+        "html",
+        "javascript",
+        "jest",
+        "react",
+        "storybook",
+        "tailwind css",
+        "typescript",
+        "webpack"
+      ],
+      "skill_years": {
+        "react": 2.5,
+        "typescript": 2.5,
+        "graphql": 2.5,
+        "storybook": 2.5,
+        "javascript": 2.5,
+        "jest": 2.5,
+        "css": 1.3,
+        "html": 1.3
+      },
+      "tags": [
+        "borderline",
+        "years_short"
+      ]
+    },
+    {
+      "candidate_id": "syn_006_arjun_lambert",
+      "file": "syn_006_arjun_lambert.txt",
+      "name": "Arjun Lambert",
+      "family": "frontend",
+      "total_years": 5,
+      "skills": [
+        "css",
+        "cypress",
+        "docker",
+        "html",
+        "javascript",
+        "react",
+        "storybook",
+        "tailwind css"
+      ],
+      "skill_years": {
+        "react": 5.0,
+        "cypress": 5.0,
+        "html": 3.4,
+        "storybook": 3.5,
+        "docker": 3.5,
+        "javascript": 3.4,
+        "css": 3.1
+      },
+      "tags": [
+        "borderline",
+        "missing_typescript"
+      ]
+    },
+    {
+      "candidate_id": "syn_007_diego_achebe",
+      "file": "syn_007_diego_achebe.docx",
+      "name": "Diego Achebe",
+      "family": "frontend",
+      "total_years": 6,
+      "skills": [
+        "css",
+        "cypress",
+        "docker",
+        "graphql",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "redux",
+        "typescript",
+        "vite",
+        "vue.js"
+      ],
+      "skill_years": {
+        "vue.js": 5.5,
+        "css": 3.8,
+        "vite": 2.2,
+        "typescript": 3.8,
+        "javascript": 2.7,
+        "docker": 5.5,
+        "redux": 3.3,
+        "html": 2.1,
+        "next.js": 1.6,
+        "cypress": 1.7,
+        "react": 0.5
+      },
+      "tags": [
+        "borderline",
+        "react_partial"
+      ]
+    },
+    {
+      "candidate_id": "syn_008_kira_gallo",
+      "file": "syn_008_kira_gallo.docx",
+      "name": "Kira Gallo",
+      "family": "frontend",
+      "total_years": 1,
+      "skills": [
+        "aws",
+        "css",
+        "elasticsearch",
+        "go",
+        "graphql",
+        "haskell",
+        "html",
+        "javascript",
+        "kafka",
+        "kubernetes",
+        "pytorch",
+        "react",
+        "redis",
+        "rust",
+        "scala",
+        "spark",
+        "swift",
+        "tailwind css",
+        "terraform",
+        "typescript",
+        "vite"
+      ],
+      "skill_years": {
+        "react": 1.0,
+        "css": 1.0,
+        "tailwind css": 1.0,
+        "javascript": 1.0,
+        "html": 1.0,
+        "vite": 1.0
+      },
+      "tags": [
+        "edge",
+        "keyword_stuffing"
+      ]
+    },
+    {
+      "candidate_id": "syn_009_oscar_iyer",
+      "file": "syn_009_oscar_iyer.pdf",
+      "name": "Oscar Iyer",
+      "family": "backend",
+      "total_years": 6,
+      "skills": [
+        "aws",
+        "celery",
+        "docker",
+        "fastapi",
+        "git",
+        "graphql",
+        "postgresql",
+        "python",
+        "redis",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 6.0,
+        "fastapi": 6.0,
+        "postgresql": 6.0,
+        "aws": 6.0,
+        "git": 3.6,
+        "redis": 2.0,
+        "docker": 6.0,
+        "celery": 4.4,
+        "sql": 2.0,
+        "spring boot": 2.0,
+        "graphql": 1.6
+      },
+      "tags": [
+        "golden",
+        "python_senior"
+      ]
+    },
+    {
+      "candidate_id": "syn_010_arjun_lindqvist",
+      "file": "syn_010_arjun_lindqvist.txt",
+      "name": "Arjun Lindqvist",
+      "family": "backend",
+      "total_years": 7,
+      "skills": [
+        "django",
+        "docker",
+        "fastapi",
+        "git",
+        "kubernetes",
+        "mongodb",
+        "postgresql",
+        "python",
+        "redis",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 7.0,
+        "django": 7.0,
+        "postgresql": 7.0,
+        "kubernetes": 4.8,
+        "docker": 7.0,
+        "mongodb": 7.0,
+        "redis": 1.8,
+        "git": 1.8,
+        "fastapi": 2.2,
+        "spring boot": 2.2
+      },
+      "tags": [
+        "borderline",
+        "missing_aws"
+      ]
+    },
+    {
+      "candidate_id": "syn_011_elena_zamora",
+      "file": "syn_011_elena_zamora.pdf",
+      "name": "Elena Zamora",
+      "family": "backend",
+      "total_years": 5,
+      "skills": [
+        "django",
+        "docker",
+        "git",
+        "go",
+        "grpc",
+        "kafka",
+        "kubernetes",
+        "postgresql",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "go": 5.0,
+        "postgresql": 5.0,
+        "kafka": 5.0,
+        "grpc": 3.3,
+        "docker": 1.5,
+        "django": 1.7,
+        "sql": 1.7,
+        "rest apis": 3.5,
+        "kubernetes": 1.8
+      },
+      "tags": [
+        "alias_go"
+      ]
+    },
+    {
+      "candidate_id": "syn_012_yusuf_holm",
+      "file": "syn_012_yusuf_holm.pdf",
+      "name": "Yusuf Holm",
+      "family": "backend",
+      "total_years": 3,
+      "skills": [
+        "celery",
+        "django",
+        "git",
+        "go",
+        "mongodb",
+        "python",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 3.0,
+        "git": 1.9,
+        "go": 1.9,
+        "celery": 3.0,
+        "rest apis": 3.0,
+        "sql": 3.0,
+        "django": 3.0,
+        "mongodb": 3.0,
+        "spring boot": 1.1
+      },
+      "tags": [
+        "edge",
+        "prompt_injection"
+      ]
+    },
+    {
+      "candidate_id": "syn_013_victor_holm",
+      "file": "syn_013_victor_holm.txt",
+      "name": "Victor Holm",
+      "family": "devops",
+      "total_years": 6,
+      "skills": [
+        "aws",
+        "ci/cd",
+        "go",
+        "helm",
+        "kubernetes",
+        "linux",
+        "python",
+        "terraform"
+      ],
+      "skill_years": {
+        "aws": 6.0,
+        "kubernetes": 6.0,
+        "terraform": 6.0,
+        "ci/cd": 1.9,
+        "python": 4.0,
+        "go": 1.9,
+        "linux": 6.0,
+        "helm": 4.1
+      },
+      "tags": [
+        "golden",
+        "alias_k8s"
+      ]
+    },
+    {
+      "candidate_id": "syn_014_tara_lambert",
+      "file": "syn_014_tara_lambert.pdf",
+      "name": "Tara Lambert",
+      "family": "devops",
+      "total_years": 5,
+      "skills": [
+        "azure",
+        "ci/cd",
+        "gcp",
+        "grafana",
+        "jenkins",
+        "kubernetes",
+        "linux",
+        "python",
+        "terraform"
+      ],
+      "skill_years": {
+        "gcp": 5.0,
+        "kubernetes": 5.0,
+        "terraform": 5.0,
+        "linux": 3.4,
+        "python": 3.8,
+        "azure": 2.8,
+        "ci/cd": 2.8,
+        "grafana": 2.8,
+        "jenkins": 1.2
+      },
+      "tags": [
+        "borderline",
+        "gcp_not_aws"
+      ]
+    },
+    {
+      "candidate_id": "syn_015_olga_lindqvist",
+      "file": "syn_015_olga_lindqvist.md",
+      "name": "Olga Lindqvist",
+      "family": "ml",
+      "total_years": 5,
+      "skills": [
+        "aws",
+        "computer vision",
+        "docker",
+        "kubernetes",
+        "llms",
+        "machine learning",
+        "mlflow",
+        "python",
+        "pytorch"
+      ],
+      "skill_years": {
+        "pytorch": 5.0,
+        "mlflow": 5.0,
+        "docker": 5.0,
+        "aws": 5.0,
+        "kubernetes": 5.0,
+        "python": 3.5,
+        "machine learning": 1.5,
+        "llms": 1.5,
+        "computer vision": 3.5
+      },
+      "tags": [
+        "golden",
+        "ml_production"
+      ]
+    },
+    {
+      "candidate_id": "syn_016_freya_eriksen",
+      "file": "syn_016_freya_eriksen.md",
+      "name": "Freya Eriksen",
+      "family": "ml",
+      "total_years": 4,
+      "skills": [
+        "fastapi",
+        "llms",
+        "machine learning",
+        "nlp",
+        "numpy",
+        "pandas",
+        "python",
+        "pytorch",
+        "sql",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "pytorch": 4.0,
+        "nlp": 4.0,
+        "numpy": 4.0,
+        "fastapi": 1.9,
+        "tensorflow": 4.0,
+        "sql": 4.0,
+        "pandas": 2.1,
+        "machine learning": 2.1
+      },
+      "tags": [
+        "borderline",
+        "ml_research_only"
+      ]
+    },
+    {
+      "candidate_id": "syn_017_ethan_whitlock",
+      "file": "syn_017_ethan_whitlock.docx",
+      "name": "Ethan Whitlock",
+      "family": "data",
+      "total_years": 2,
+      "skills": [
+        "airflow",
+        "postgresql",
+        "python",
+        "spark",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "python": 2.0,
+        "sql": 2.0,
+        "terraform": 2.0,
+        "spark": 2.0,
+        "postgresql": 2.0
+      },
+      "tags": [
+        "edge",
+        "thin_resume"
+      ]
+    },
+    {
+      "candidate_id": "syn_018_wen_jansen",
+      "file": "syn_018_wen_jansen.md",
+      "name": "Wen Jansen",
+      "family": "ml",
+      "total_years": 7.2,
+      "skills": [
+        "docker",
+        "machine learning",
+        "nlp",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "tensorflow": 7.2,
+        "pytorch": 7.2,
+        "scikit-learn": 7.2,
+        "nlp": 7.2,
+        "python": 7.2,
+        "machine learning": 7.2,
+        "docker": 4.8
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_019_priya_rasmussen",
+      "file": "syn_019_priya_rasmussen.docx",
+      "name": "Priya Rasmussen",
+      "family": "backend",
+      "total_years": 9.0,
+      "skills": [
+        "django",
+        "fastapi",
+        "git",
+        "go",
+        "kafka",
+        "postgresql",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "django": 1.7,
+        "sql": 4.6,
+        "go": 4.6,
+        "git": 6.6,
+        "postgresql": 9.0,
+        "rest apis": 4.1,
+        "kafka": 9.0,
+        "fastapi": 7.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_020_hana_whitlock",
+      "file": "syn_020_hana_whitlock.pdf",
+      "name": "Hana Whitlock",
+      "family": "frontend",
+      "total_years": 9.5,
+      "skills": [
+        "css",
+        "cypress",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "redux",
+        "tailwind css",
+        "typescript",
+        "vite"
+      ],
+      "skill_years": {
+        "typescript": 8.0,
+        "tailwind css": 4.5,
+        "vite": 9.5,
+        "next.js": 5.2,
+        "redux": 4.5,
+        "cypress": 9.5,
+        "css": 4.3,
+        "react": 2.8
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_021_jonah_novak",
+      "file": "syn_021_jonah_novak.txt",
+      "name": "Jonah Novak",
+      "family": "mobile_qa",
+      "total_years": 7.8,
+      "skills": [
+        "appium",
+        "ci/cd",
+        "cypress",
+        "flutter",
+        "git",
+        "java",
+        "python"
+      ],
+      "skill_years": {
+        "git": 7.8,
+        "ci/cd": 4.2,
+        "java": 6.1,
+        "appium": 6.1,
+        "python": 5.3,
+        "flutter": 3.0,
+        "cypress": 5.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_022_mia_quintero",
+      "file": "syn_022_mia_quintero.docx",
+      "name": "Mia Quintero",
+      "family": "devops",
+      "total_years": 4.4,
+      "skills": [
+        "ansible",
+        "ci/cd",
+        "go",
+        "jenkins",
+        "kubernetes",
+        "linux",
+        "prometheus",
+        "terraform"
+      ],
+      "skill_years": {
+        "go": 4.4,
+        "kubernetes": 4.4,
+        "ci/cd": 2.1,
+        "jenkins": 4.4,
+        "prometheus": 4.4,
+        "terraform": 2.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_023_tara_costa",
+      "file": "syn_023_tara_costa.pdf",
+      "name": "Tara Costa",
+      "family": "backend",
+      "total_years": 6.9,
+      "skills": [
+        "aws",
+        "celery",
+        "git",
+        "go",
+        "kafka",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "spring boot": 5.3,
+        "git": 6.9,
+        "sql": 5.3,
+        "celery": 4.0,
+        "aws": 4.5,
+        "rest apis": 4.5,
+        "go": 1.6,
+        "kafka": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_024_victor_achebe",
+      "file": "syn_024_victor_achebe.docx",
+      "name": "Victor Achebe",
+      "family": "backend",
+      "total_years": 9.2,
+      "skills": [
+        "celery",
+        "django",
+        "git",
+        "go",
+        "graphql",
+        "mongodb",
+        "python",
+        "redis",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "redis": 7.0,
+        "django": 7.4,
+        "mongodb": 5.2,
+        "git": 7.4,
+        "python": 6.8,
+        "go": 6.8,
+        "rest apis": 9.2,
+        "sql": 6.4,
+        "graphql": 2.2,
+        "celery": 4.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_025_mateo_eriksen",
+      "file": "syn_025_mateo_eriksen.pdf",
+      "name": "Mateo Eriksen",
+      "family": "ml",
+      "total_years": 4.9,
+      "skills": [
+        "aws",
+        "docker",
+        "llms",
+        "machine learning",
+        "python",
+        "scikit-learn"
+      ],
+      "skill_years": {
+        "machine learning": 4.9,
+        "python": 1.8,
+        "scikit-learn": 4.9,
+        "aws": 4.9,
+        "docker": 3.1,
+        "llms": 3.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_026_quinn_novak",
+      "file": "syn_026_quinn_novak.pdf",
+      "name": "Quinn Novak",
+      "family": "data",
+      "total_years": 10.0,
+      "skills": [
+        "airflow",
+        "python",
+        "scala",
+        "spark",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "terraform": 7.5,
+        "scala": 3.9,
+        "airflow": 10.0,
+        "sql": 10.0,
+        "spark": 6.4,
+        "python": 10.0
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_027_lucas_whitlock",
+      "file": "syn_027_lucas_whitlock.md",
+      "name": "Lucas Whitlock",
+      "family": "ml",
+      "total_years": 6.4,
+      "skills": [
+        "docker",
+        "fastapi",
+        "kubernetes",
+        "machine learning",
+        "nlp",
+        "python",
+        "pytorch",
+        "scikit-learn",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "machine learning": 3.9,
+        "nlp": 2.0,
+        "python": 2.0,
+        "pytorch": 6.4,
+        "docker": 6.4,
+        "fastapi": 6.4,
+        "kubernetes": 4.4,
+        "tensorflow": 4.4,
+        "scikit-learn": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_028_noah_sato",
+      "file": "syn_028_noah_sato.docx",
+      "name": "Noah Sato",
+      "family": "frontend",
+      "total_years": 8.5,
+      "skills": [
+        "aws",
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "react",
+        "redux",
+        "typescript",
+        "vite",
+        "webpack"
+      ],
+      "skill_years": {
+        "typescript": 8.5,
+        "graphql": 6.2,
+        "redux": 8.5,
+        "css": 4.9,
+        "javascript": 4.0,
+        "react": 7.1,
+        "cypress": 2.2,
+        "aws": 2.2,
+        "html": 1.4,
+        "webpack": 3.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_029_diego_okafor",
+      "file": "syn_029_diego_okafor.docx",
+      "name": "Diego Okafor",
+      "family": "backend",
+      "total_years": 5.3,
+      "skills": [
+        "fastapi",
+        "git",
+        "go",
+        "java",
+        "kafka",
+        "kubernetes",
+        "mongodb",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "go": 5.3,
+        "spring boot": 5.3,
+        "mongodb": 3.7,
+        "kubernetes": 2.9,
+        "fastapi": 1.3,
+        "java": 2.4,
+        "sql": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_030_mia_rasmussen",
+      "file": "syn_030_mia_rasmussen.docx",
+      "name": "Mia Rasmussen",
+      "family": "mobile_qa",
+      "total_years": 9.3,
+      "skills": [
+        "cypress",
+        "firebase",
+        "flutter",
+        "git",
+        "graphql",
+        "java",
+        "jest",
+        "react native"
+      ],
+      "skill_years": {
+        "git": 4.1,
+        "cypress": 4.1,
+        "flutter": 5.0,
+        "graphql": 4.8,
+        "react native": 9.3,
+        "firebase": 7.0,
+        "jest": 7.0,
+        "java": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_031_diego_nakamura",
+      "file": "syn_031_diego_nakamura.md",
+      "name": "Diego Nakamura",
+      "family": "ml",
+      "total_years": 11.6,
+      "skills": [
+        "computer vision",
+        "docker",
+        "fastapi",
+        "kubernetes",
+        "machine learning",
+        "mlflow",
+        "nlp",
+        "python",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "python": 9.2,
+        "kubernetes": 8.9,
+        "docker": 11.6,
+        "fastapi": 9.2,
+        "computer vision": 11.6,
+        "tensorflow": 11.6,
+        "machine learning": 6.6,
+        "nlp": 2.4,
+        "mlflow": 2.4
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_032_chloe_moreau",
+      "file": "syn_032_chloe_moreau.docx",
+      "name": "Chloe Moreau",
+      "family": "frontend",
+      "total_years": 3.3,
+      "skills": [
+        "accessibility",
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "next.js",
+        "node.js",
+        "react",
+        "typescript",
+        "webpack"
+      ],
+      "skill_years": {
+        "node.js": 1.8,
+        "css": 1.8,
+        "graphql": 3.3,
+        "javascript": 1.8,
+        "next.js": 1.8,
+        "accessibility": 3.3,
+        "cypress": 1.8,
+        "react": 1.5,
+        "webpack": 1.5,
+        "html": 1.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_033_samir_tanaka",
+      "file": "syn_033_samir_tanaka.docx",
+      "name": "Samir Tanaka",
+      "family": "data",
+      "total_years": 5.5,
+      "skills": [
+        "aws",
+        "databricks",
+        "docker",
+        "flink",
+        "postgresql",
+        "python",
+        "snowflake",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "sql": 3.2,
+        "docker": 4.0,
+        "spark": 5.5,
+        "snowflake": 3.2,
+        "python": 3.8,
+        "postgresql": 3.8,
+        "aws": 2.3,
+        "databricks": 2.3,
+        "flink": 2.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_034_oscar_bianchi",
+      "file": "syn_034_oscar_bianchi.docx",
+      "name": "Oscar Bianchi",
+      "family": "frontend",
+      "total_years": 10.3,
+      "skills": [
+        "css",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "storybook",
+        "tailwind css"
+      ],
+      "skill_years": {
+        "html": 10.3,
+        "storybook": 2.2,
+        "css": 8.4,
+        "next.js": 7.4,
+        "tailwind css": 7.0,
+        "javascript": 8.1,
+        "react": 3.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_035_liam_rasmussen",
+      "file": "syn_035_liam_rasmussen.pdf",
+      "name": "Liam Rasmussen",
+      "family": "mobile_qa",
+      "total_years": 9.0,
+      "skills": [
+        "git",
+        "java",
+        "python",
+        "selenium",
+        "typescript"
+      ],
+      "skill_years": {
+        "selenium": 9.0,
+        "java": 7.1,
+        "python": 5.8,
+        "typescript": 9.0,
+        "git": 9.0
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_036_diego_eriksen",
+      "file": "syn_036_diego_eriksen.docx",
+      "name": "Diego Eriksen",
+      "family": "devops",
+      "total_years": 0.6,
+      "skills": [
+        "aws",
+        "azure",
+        "ci/cd",
+        "gcp",
+        "go",
+        "helm",
+        "linux",
+        "prometheus"
+      ],
+      "skill_years": {
+        "prometheus": 0.6,
+        "ci/cd": 0.6,
+        "helm": 0.6,
+        "gcp": 0.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_037_liam_costa",
+      "file": "syn_037_liam_costa.txt",
+      "name": "Liam Costa",
+      "family": "backend",
+      "total_years": 5.9,
+      "skills": [
+        "git",
+        "go",
+        "java",
+        "mongodb",
+        "redis",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "sql": 4.4,
+        "rest apis": 4.0,
+        "mongodb": 5.9,
+        "redis": 5.9,
+        "java": 4.4,
+        "git": 4.0,
+        "go": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_038_ines_quintero",
+      "file": "syn_038_ines_quintero.md",
+      "name": "Ines Quintero",
+      "family": "data",
+      "total_years": 9.3,
+      "skills": [
+        "airflow",
+        "bigquery",
+        "databricks",
+        "dbt",
+        "looker",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "looker": 6.9,
+        "sql": 7.3,
+        "python": 9.3,
+        "databricks": 9.3,
+        "airflow": 7.3,
+        "spark": 7.3,
+        "bigquery": 4.4,
+        "dbt": 2.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_039_maya_farouk",
+      "file": "syn_039_maya_farouk.md",
+      "name": "Maya Farouk",
+      "family": "devops",
+      "total_years": 3.3,
+      "skills": [
+        "argocd",
+        "bash",
+        "ci/cd",
+        "gcp",
+        "github actions",
+        "go",
+        "grafana",
+        "kubernetes",
+        "linux"
+      ],
+      "skill_years": {
+        "bash": 1.5,
+        "linux": 3.3,
+        "go": 1.5,
+        "kubernetes": 1.5,
+        "ci/cd": 3.3,
+        "gcp": 3.3,
+        "github actions": 1.5,
+        "argocd": 1.8,
+        "grafana": 1.8
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_040_ruth_kaur",
+      "file": "syn_040_ruth_kaur.md",
+      "name": "Ruth Kaur",
+      "family": "devops",
+      "total_years": 11.6,
+      "skills": [
+        "azure",
+        "ci/cd",
+        "gcp",
+        "helm",
+        "linux",
+        "prometheus",
+        "python"
+      ],
+      "skill_years": {
+        "prometheus": 11.6,
+        "azure": 11.6,
+        "helm": 5.5,
+        "gcp": 8.4,
+        "linux": 11.6,
+        "python": 8.7,
+        "ci/cd": 11.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_041_marco_lambert",
+      "file": "syn_041_marco_lambert.docx",
+      "name": "Marco Lambert",
+      "family": "devops",
+      "total_years": 4.2,
+      "skills": [
+        "argocd",
+        "bash",
+        "ci/cd",
+        "docker",
+        "gcp",
+        "github actions",
+        "helm",
+        "jenkins",
+        "linux"
+      ],
+      "skill_years": {
+        "gcp": 4.2,
+        "github actions": 4.2,
+        "jenkins": 4.2,
+        "linux": 1.9,
+        "argocd": 1.9,
+        "docker": 2.3,
+        "helm": 2.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_042_ruth_fischer",
+      "file": "syn_042_ruth_fischer.txt",
+      "name": "Ruth Fischer",
+      "family": "mobile_qa",
+      "total_years": 11.3,
+      "skills": [
+        "appium",
+        "cypress",
+        "flutter",
+        "git",
+        "python",
+        "selenium",
+        "swift",
+        "typescript"
+      ],
+      "skill_years": {
+        "git": 8.9,
+        "cypress": 11.3,
+        "typescript": 11.3,
+        "flutter": 5.1,
+        "appium": 8.6,
+        "selenium": 5.9,
+        "swift": 5.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_043_kenji_petrov",
+      "file": "syn_043_kenji_petrov.md",
+      "name": "Kenji Petrov",
+      "family": "ml",
+      "total_years": 3.5,
+      "skills": [
+        "docker",
+        "llms",
+        "machine learning",
+        "mlflow",
+        "python"
+      ],
+      "skill_years": {
+        "python": 3.5,
+        "llms": 3.5,
+        "mlflow": 3.5,
+        "machine learning": 3.5,
+        "docker": 3.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_044_kenji_esposito",
+      "file": "syn_044_kenji_esposito.pdf",
+      "name": "Kenji Esposito",
+      "family": "data",
+      "total_years": 10.8,
+      "skills": [
+        "aws",
+        "bigquery",
+        "databricks",
+        "kafka",
+        "looker",
+        "python",
+        "scala",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 7.0,
+        "bigquery": 7.0,
+        "looker": 10.8,
+        "aws": 4.4,
+        "sql": 6.3,
+        "databricks": 6.4,
+        "kafka": 6.3,
+        "scala": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_045_samir_okafor",
+      "file": "syn_045_samir_okafor.pdf",
+      "name": "Samir Okafor",
+      "family": "backend",
+      "total_years": 8.2,
+      "skills": [
+        "docker",
+        "fastapi",
+        "git",
+        "go",
+        "kafka",
+        "kubernetes",
+        "mongodb",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "docker": 5.7,
+        "fastapi": 3.7,
+        "rest apis": 6.2,
+        "kafka": 5.9,
+        "git": 3.4,
+        "mongodb": 5.9,
+        "go": 8.2,
+        "sql": 6.8,
+        "kubernetes": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_046_oscar_moreau",
+      "file": "syn_046_oscar_moreau.docx",
+      "name": "Oscar Moreau",
+      "family": "frontend",
+      "total_years": 10.9,
+      "skills": [
+        "aws",
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "storybook",
+        "tailwind css"
+      ],
+      "skill_years": {
+        "next.js": 6.3,
+        "css": 9.5,
+        "aws": 2.9,
+        "html": 7.5,
+        "tailwind css": 9.5,
+        "graphql": 7.7,
+        "storybook": 3.2,
+        "react": 4.6,
+        "javascript": 1.4,
+        "cypress": 1.4
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_047_jonah_lindqvist",
+      "file": "syn_047_jonah_lindqvist.pdf",
+      "name": "Jonah Lindqvist",
+      "family": "devops",
+      "total_years": 3.4,
+      "skills": [
+        "aws",
+        "ci/cd",
+        "docker",
+        "grafana",
+        "kubernetes",
+        "linux",
+        "python",
+        "terraform"
+      ],
+      "skill_years": {
+        "python": 1.8,
+        "aws": 3.4,
+        "grafana": 3.4,
+        "linux": 3.4,
+        "docker": 3.4,
+        "terraform": 1.6,
+        "ci/cd": 1.6,
+        "kubernetes": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_048_kira_sato",
+      "file": "syn_048_kira_sato.txt",
+      "name": "Kira Sato",
+      "family": "devops",
+      "total_years": 5.6,
+      "skills": [
+        "ci/cd",
+        "github actions",
+        "grafana",
+        "jenkins",
+        "linux",
+        "terraform"
+      ],
+      "skill_years": {
+        "github actions": 5.6,
+        "terraform": 4.2,
+        "grafana": 3.7,
+        "linux": 5.6,
+        "ci/cd": 5.6,
+        "jenkins": 5.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_049_hugo_tanaka",
+      "file": "syn_049_hugo_tanaka.txt",
+      "name": "Hugo Tanaka",
+      "family": "devops",
+      "total_years": 8.2,
+      "skills": [
+        "aws",
+        "ci/cd",
+        "docker",
+        "linux",
+        "prometheus"
+      ],
+      "skill_years": {
+        "docker": 5.9,
+        "ci/cd": 8.2,
+        "prometheus": 8.2,
+        "linux": 8.2,
+        "aws": 8.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_050_zara_nakamura",
+      "file": "syn_050_zara_nakamura.txt",
+      "name": "Zara Nakamura",
+      "family": "backend",
+      "total_years": 6.7,
+      "skills": [
+        "git",
+        "grpc",
+        "java",
+        "mongodb",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "rest apis": 6.7,
+        "sql": 6.7,
+        "spring boot": 4.4,
+        "mongodb": 4.1,
+        "git": 4.1,
+        "grpc": 4.1,
+        "java": 2.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_051_elena_moreau",
+      "file": "syn_051_elena_moreau.docx",
+      "name": "Elena Moreau",
+      "family": "ml",
+      "total_years": 5.8,
+      "skills": [
+        "docker",
+        "kubernetes",
+        "llms",
+        "machine learning",
+        "mlflow",
+        "numpy",
+        "pandas",
+        "python"
+      ],
+      "skill_years": {
+        "machine learning": 2.0,
+        "docker": 5.8,
+        "kubernetes": 5.8,
+        "pandas": 3.4,
+        "mlflow": 4.4,
+        "numpy": 3.8,
+        "llms": 3.8,
+        "python": 1.4
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_052_victor_rasmussen",
+      "file": "syn_052_victor_rasmussen.md",
+      "name": "Victor Rasmussen",
+      "family": "devops",
+      "total_years": 6.6,
+      "skills": [
+        "ansible",
+        "ci/cd",
+        "github actions",
+        "grafana",
+        "kubernetes",
+        "linux",
+        "prometheus",
+        "python"
+      ],
+      "skill_years": {
+        "python": 4.6,
+        "ansible": 4.7,
+        "github actions": 6.6,
+        "prometheus": 4.6,
+        "grafana": 6.6,
+        "linux": 6.6,
+        "kubernetes": 3.9,
+        "ci/cd": 1.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_053_mia_gallo",
+      "file": "syn_053_mia_gallo.pdf",
+      "name": "Mia Gallo",
+      "family": "backend",
+      "total_years": 7.1,
+      "skills": [
+        "celery",
+        "docker",
+        "git",
+        "go",
+        "mongodb",
+        "python",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "celery": 4.7,
+        "rest apis": 7.1,
+        "go": 4.7,
+        "mongodb": 5.4,
+        "docker": 3.0,
+        "git": 7.1,
+        "python": 4.1,
+        "sql": 4.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_054_leon_xu",
+      "file": "syn_054_leon_xu.txt",
+      "name": "Leon Xu",
+      "family": "frontend",
+      "total_years": 4.1,
+      "skills": [
+        "css",
+        "cypress",
+        "html",
+        "javascript",
+        "node.js",
+        "react",
+        "redux",
+        "tailwind css",
+        "vite",
+        "webpack"
+      ],
+      "skill_years": {
+        "webpack": 2.2,
+        "vite": 2.2,
+        "css": 4.1,
+        "html": 4.1,
+        "javascript": 4.1,
+        "react": 4.1,
+        "tailwind css": 2.2,
+        "node.js": 1.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_055_mateo_ivanova",
+      "file": "syn_055_mateo_ivanova.pdf",
+      "name": "Mateo Ivanova",
+      "family": "devops",
+      "total_years": 10.9,
+      "skills": [
+        "ci/cd",
+        "docker",
+        "gcp",
+        "go",
+        "grafana",
+        "linux"
+      ],
+      "skill_years": {
+        "grafana": 9.3,
+        "ci/cd": 10.9,
+        "docker": 10.9,
+        "go": 7.5,
+        "linux": 7.8,
+        "gcp": 6.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_056_hana_eriksen",
+      "file": "syn_056_hana_eriksen.txt",
+      "name": "Hana Eriksen",
+      "family": "frontend",
+      "total_years": 3.9,
+      "skills": [
+        "aws",
+        "css",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "redux",
+        "storybook",
+        "tailwind css"
+      ],
+      "skill_years": {
+        "javascript": 3.9,
+        "next.js": 3.9,
+        "storybook": 3.9,
+        "react": 2.0,
+        "aws": 3.9,
+        "html": 3.9,
+        "css": 2.0,
+        "redux": 1.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_057_chloe_haddad",
+      "file": "syn_057_chloe_haddad.md",
+      "name": "Chloe Haddad",
+      "family": "mobile_qa",
+      "total_years": 5.1,
+      "skills": [
+        "flutter",
+        "git",
+        "java",
+        "swift"
+      ],
+      "skill_years": {
+        "java": 5.1,
+        "swift": 5.1,
+        "git": 5.1,
+        "flutter": 5.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_058_noah_underwood",
+      "file": "syn_058_noah_underwood.txt",
+      "name": "Noah Underwood",
+      "family": "data",
+      "total_years": 0.6,
+      "skills": [
+        "aws",
+        "bigquery",
+        "flink",
+        "kafka",
+        "looker",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "sql": 0.6,
+        "python": 0.6,
+        "bigquery": 0.6,
+        "kafka": 0.6,
+        "flink": 0.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_059_quinn_abara",
+      "file": "syn_059_quinn_abara.txt",
+      "name": "Quinn Abara",
+      "family": "ml",
+      "total_years": 10.7,
+      "skills": [
+        "computer vision",
+        "llms",
+        "machine learning",
+        "numpy",
+        "python"
+      ],
+      "skill_years": {
+        "computer vision": 8.8,
+        "numpy": 10.7,
+        "machine learning": 10.7,
+        "llms": 10.7,
+        "python": 7.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_060_ava_jansen",
+      "file": "syn_060_ava_jansen.docx",
+      "name": "Ava Jansen",
+      "family": "mobile_qa",
+      "total_years": 6.0,
+      "skills": [
+        "appium",
+        "cypress",
+        "flutter",
+        "git",
+        "graphql",
+        "python",
+        "react native"
+      ],
+      "skill_years": {
+        "python": 6.0,
+        "appium": 6.0,
+        "git": 6.0,
+        "graphql": 6.0,
+        "react native": 6.0,
+        "cypress": 3.7,
+        "flutter": 3.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_061_marco_esposito",
+      "file": "syn_061_marco_esposito.txt",
+      "name": "Marco Esposito",
+      "family": "devops",
+      "total_years": 1.6,
+      "skills": [
+        "aws",
+        "bash",
+        "ci/cd",
+        "gcp",
+        "linux",
+        "python"
+      ],
+      "skill_years": {
+        "gcp": 1.6,
+        "bash": 1.6,
+        "aws": 1.6,
+        "ci/cd": 1.6,
+        "python": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_062_isla_zamora",
+      "file": "syn_062_isla_zamora.pdf",
+      "name": "Isla Zamora",
+      "family": "backend",
+      "total_years": 3.3,
+      "skills": [
+        "django",
+        "fastapi",
+        "git",
+        "grpc",
+        "kubernetes",
+        "mongodb",
+        "postgresql",
+        "rest apis",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "django": 3.3,
+        "grpc": 1.6,
+        "fastapi": 1.6,
+        "postgresql": 1.6,
+        "terraform": 3.3,
+        "git": 1.7,
+        "mongodb": 1.7,
+        "sql": 1.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_063_victor_lindqvist",
+      "file": "syn_063_victor_lindqvist.md",
+      "name": "Victor Lindqvist",
+      "family": "data",
+      "total_years": 10.2,
+      "skills": [
+        "dbt",
+        "flink",
+        "looker",
+        "python",
+        "scala",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "dbt": 7.6,
+        "python": 7.3,
+        "scala": 10.2,
+        "sql": 7.6,
+        "looker": 4.9,
+        "spark": 4.6,
+        "flink": 5.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_064_samir_farouk",
+      "file": "syn_064_samir_farouk.pdf",
+      "name": "Samir Farouk",
+      "family": "frontend",
+      "total_years": 1.9,
+      "skills": [
+        "css",
+        "cypress",
+        "graphql",
+        "html",
+        "javascript",
+        "react",
+        "tailwind css",
+        "webpack"
+      ],
+      "skill_years": {
+        "tailwind css": 1.9,
+        "webpack": 1.9,
+        "cypress": 1.9,
+        "react": 1.9,
+        "css": 1.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_065_leon_jansen",
+      "file": "syn_065_leon_jansen.txt",
+      "name": "Leon Jansen",
+      "family": "ml",
+      "total_years": 1.0,
+      "skills": [
+        "computer vision",
+        "llms",
+        "machine learning",
+        "mlflow",
+        "python",
+        "scikit-learn"
+      ],
+      "skill_years": {
+        "llms": 1.0,
+        "python": 1.0,
+        "computer vision": 1.0,
+        "machine learning": 1.0,
+        "mlflow": 1.0
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_066_felix_mendes",
+      "file": "syn_066_felix_mendes.docx",
+      "name": "Felix Mendes",
+      "family": "devops",
+      "total_years": 3.5,
+      "skills": [
+        "argocd",
+        "aws",
+        "bash",
+        "ci/cd",
+        "gcp",
+        "grafana",
+        "jenkins",
+        "kubernetes",
+        "linux",
+        "python"
+      ],
+      "skill_years": {
+        "linux": 1.9,
+        "python": 3.5,
+        "jenkins": 3.5,
+        "argocd": 1.9,
+        "kubernetes": 3.5,
+        "aws": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_067_isla_quintero",
+      "file": "syn_067_isla_quintero.md",
+      "name": "Isla Quintero",
+      "family": "ml",
+      "total_years": 3.1,
+      "skills": [
+        "computer vision",
+        "machine learning",
+        "nlp",
+        "python",
+        "pytorch",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "pytorch": 3.1,
+        "tensorflow": 3.1,
+        "computer vision": 3.1,
+        "machine learning": 3.1,
+        "nlp": 3.1,
+        "python": 3.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_068_omar_zamora",
+      "file": "syn_068_omar_zamora.docx",
+      "name": "Omar Zamora",
+      "family": "backend",
+      "total_years": 12.5,
+      "skills": [
+        "aws",
+        "git",
+        "go",
+        "grpc",
+        "java",
+        "redis",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "aws": 3.4,
+        "redis": 9.6,
+        "java": 3.4,
+        "sql": 12.5,
+        "git": 9.1,
+        "grpc": 9.7,
+        "rest apis": 9.1,
+        "go": 2.8
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_069_yusuf_whitlock",
+      "file": "syn_069_yusuf_whitlock.md",
+      "name": "Yusuf Whitlock",
+      "family": "devops",
+      "total_years": 4.5,
+      "skills": [
+        "ansible",
+        "azure",
+        "bash",
+        "ci/cd",
+        "gcp",
+        "linux",
+        "prometheus"
+      ],
+      "skill_years": {
+        "ansible": 1.9,
+        "linux": 4.5,
+        "prometheus": 1.9,
+        "bash": 4.5,
+        "gcp": 4.5,
+        "azure": 2.6,
+        "ci/cd": 2.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_070_ava_ivanova",
+      "file": "syn_070_ava_ivanova.txt",
+      "name": "Ava Ivanova",
+      "family": "ml",
+      "total_years": 1.5,
+      "skills": [
+        "airflow",
+        "aws",
+        "computer vision",
+        "kubernetes",
+        "machine learning",
+        "pandas",
+        "python",
+        "scikit-learn",
+        "tensorflow"
+      ],
+      "skill_years": {
+        "scikit-learn": 1.5,
+        "airflow": 1.5,
+        "machine learning": 1.5,
+        "tensorflow": 1.5,
+        "computer vision": 1.5,
+        "aws": 1.5,
+        "kubernetes": 1.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_071_diego_brennan",
+      "file": "syn_071_diego_brennan.md",
+      "name": "Diego Brennan",
+      "family": "data",
+      "total_years": 7.5,
+      "skills": [
+        "databricks",
+        "flink",
+        "postgresql",
+        "python",
+        "snowflake",
+        "sql"
+      ],
+      "skill_years": {
+        "postgresql": 5.7,
+        "python": 7.5,
+        "snowflake": 7.5,
+        "databricks": 7.5,
+        "sql": 7.5,
+        "flink": 5.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_072_felix_gallo",
+      "file": "syn_072_felix_gallo.pdf",
+      "name": "Felix Gallo",
+      "family": "frontend",
+      "total_years": 1.9,
+      "skills": [
+        "aws",
+        "css",
+        "graphql",
+        "html",
+        "javascript",
+        "jest",
+        "react",
+        "tailwind css",
+        "typescript",
+        "webpack"
+      ],
+      "skill_years": {
+        "webpack": 1.9,
+        "aws": 1.9,
+        "jest": 1.9,
+        "typescript": 1.9,
+        "react": 1.9,
+        "tailwind css": 1.9,
+        "css": 1.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_073_marco_novak",
+      "file": "syn_073_marco_novak.docx",
+      "name": "Marco Novak",
+      "family": "backend",
+      "total_years": 8.6,
+      "skills": [
+        "fastapi",
+        "git",
+        "mongodb",
+        "postgresql",
+        "redis",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "redis": 4.7,
+        "rest apis": 5.6,
+        "mongodb": 8.6,
+        "fastapi": 6.4,
+        "git": 8.6,
+        "postgresql": 6.4,
+        "sql": 8.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_074_grace_okafor",
+      "file": "syn_074_grace_okafor.md",
+      "name": "Grace Okafor",
+      "family": "backend",
+      "total_years": 4.0,
+      "skills": [
+        "celery",
+        "django",
+        "docker",
+        "fastapi",
+        "git",
+        "graphql",
+        "kafka",
+        "python",
+        "rest apis",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 4.0,
+        "kafka": 4.0,
+        "git": 4.0,
+        "fastapi": 4.0,
+        "django": 2.4,
+        "sql": 4.0,
+        "docker": 1.6,
+        "graphql": 1.6
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_075_isla_petrov",
+      "file": "syn_075_isla_petrov.pdf",
+      "name": "Isla Petrov",
+      "family": "data",
+      "total_years": 6.4,
+      "skills": [
+        "aws",
+        "dbt",
+        "flink",
+        "postgresql",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "python": 6.4,
+        "spark": 6.4,
+        "postgresql": 4.9,
+        "aws": 4.9,
+        "dbt": 4.0,
+        "sql": 1.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_076_kira_castillo",
+      "file": "syn_076_kira_castillo.txt",
+      "name": "Kira Castillo",
+      "family": "backend",
+      "total_years": 3.7,
+      "skills": [
+        "git",
+        "graphql",
+        "postgresql",
+        "python",
+        "rest apis",
+        "spring boot",
+        "sql"
+      ],
+      "skill_years": {
+        "graphql": 3.7,
+        "git": 3.7,
+        "rest apis": 2.4,
+        "spring boot": 2.4,
+        "sql": 3.7,
+        "python": 3.7
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_077_pablo_varga",
+      "file": "syn_077_pablo_varga.txt",
+      "name": "Pablo Varga",
+      "family": "data",
+      "total_years": 9.3,
+      "skills": [
+        "aws",
+        "bigquery",
+        "databricks",
+        "docker",
+        "postgresql",
+        "python",
+        "scala",
+        "spark",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "docker": 2.2,
+        "terraform": 9.3,
+        "scala": 6.8,
+        "databricks": 4.0,
+        "python": 2.8,
+        "bigquery": 5.3,
+        "sql": 5.3,
+        "spark": 4.3,
+        "postgresql": 4.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_078_grace_haddad",
+      "file": "syn_078_grace_haddad.txt",
+      "name": "Grace Haddad",
+      "family": "backend",
+      "total_years": 6.2,
+      "skills": [
+        "django",
+        "docker",
+        "git",
+        "grpc",
+        "mongodb",
+        "rest apis",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "mongodb": 2.4,
+        "git": 3.7,
+        "grpc": 3.7,
+        "docker": 3.7,
+        "terraform": 6.2,
+        "django": 3.8,
+        "rest apis": 3.8,
+        "sql": 3.8
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_079_kenji_fischer",
+      "file": "syn_079_kenji_fischer.txt",
+      "name": "Kenji Fischer",
+      "family": "backend",
+      "total_years": 8.0,
+      "skills": [
+        "django",
+        "docker",
+        "git",
+        "go",
+        "kubernetes",
+        "postgresql",
+        "python",
+        "rest apis",
+        "spring boot",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "python": 1.5,
+        "terraform": 6.5,
+        "docker": 8.0,
+        "postgresql": 5.5,
+        "go": 6.5,
+        "spring boot": 3.0,
+        "django": 2.5,
+        "git": 2.5,
+        "rest apis": 1.5,
+        "kubernetes": 2.5,
+        "sql": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_080_pablo_delacroix",
+      "file": "syn_080_pablo_delacroix.pdf",
+      "name": "Pablo Delacroix",
+      "family": "mobile_qa",
+      "total_years": 6.2,
+      "skills": [
+        "appium",
+        "flutter",
+        "git",
+        "java",
+        "selenium"
+      ],
+      "skill_years": {
+        "java": 6.2,
+        "appium": 6.2,
+        "git": 6.2,
+        "selenium": 6.2,
+        "flutter": 4.3
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_081_isla_gallo",
+      "file": "syn_081_isla_gallo.txt",
+      "name": "Isla Gallo",
+      "family": "mobile_qa",
+      "total_years": 2.8,
+      "skills": [
+        "appium",
+        "flutter",
+        "git",
+        "graphql",
+        "java",
+        "kotlin",
+        "swift"
+      ],
+      "skill_years": {
+        "appium": 2.8,
+        "flutter": 2.8,
+        "graphql": 2.8,
+        "java": 2.8,
+        "swift": 1.2,
+        "git": 1.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_082_samir_whitlock",
+      "file": "syn_082_samir_whitlock.md",
+      "name": "Samir Whitlock",
+      "family": "mobile_qa",
+      "total_years": 9.0,
+      "skills": [
+        "appium",
+        "flutter",
+        "git",
+        "graphql",
+        "kotlin",
+        "react native",
+        "swift"
+      ],
+      "skill_years": {
+        "appium": 9.0,
+        "react native": 6.7,
+        "kotlin": 6.7,
+        "git": 4.1,
+        "graphql": 9.0,
+        "swift": 6.4,
+        "flutter": 4.9
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_083_freya_bianchi",
+      "file": "syn_083_freya_bianchi.md",
+      "name": "Freya Bianchi",
+      "family": "ml",
+      "total_years": 3.1,
+      "skills": [
+        "kubernetes",
+        "llms",
+        "machine learning",
+        "mlflow",
+        "python"
+      ],
+      "skill_years": {
+        "kubernetes": 3.1,
+        "llms": 3.1,
+        "python": 3.1,
+        "mlflow": 3.1,
+        "machine learning": 3.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_084_quinn_achebe",
+      "file": "syn_084_quinn_achebe.txt",
+      "name": "Quinn Achebe",
+      "family": "data",
+      "total_years": 10.3,
+      "skills": [
+        "airflow",
+        "docker",
+        "kafka",
+        "looker",
+        "python",
+        "scala",
+        "snowflake",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "snowflake": 4.9,
+        "scala": 10.3,
+        "sql": 7.6,
+        "looker": 7.6,
+        "docker": 5.2,
+        "spark": 5.4,
+        "kafka": 2.7,
+        "airflow": 2.7,
+        "python": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_085_jonah_nakamura",
+      "file": "syn_085_jonah_nakamura.pdf",
+      "name": "Jonah Nakamura",
+      "family": "ml",
+      "total_years": 12.9,
+      "skills": [
+        "airflow",
+        "computer vision",
+        "kubernetes",
+        "machine learning",
+        "mlflow",
+        "python"
+      ],
+      "skill_years": {
+        "computer vision": 12.9,
+        "kubernetes": 12.9,
+        "python": 10.0,
+        "machine learning": 10.1,
+        "airflow": 9.0,
+        "mlflow": 6.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_086_zara_haddad",
+      "file": "syn_086_zara_haddad.docx",
+      "name": "Zara Haddad",
+      "family": "data",
+      "total_years": 9.1,
+      "skills": [
+        "airflow",
+        "databricks",
+        "docker",
+        "python",
+        "spark",
+        "sql"
+      ],
+      "skill_years": {
+        "spark": 7.0,
+        "python": 7.1,
+        "airflow": 7.1,
+        "databricks": 9.1,
+        "docker": 7.2,
+        "sql": 4.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_087_elena_bianchi",
+      "file": "syn_087_elena_bianchi.md",
+      "name": "Elena Bianchi",
+      "family": "devops",
+      "total_years": 3.3,
+      "skills": [
+        "ansible",
+        "ci/cd",
+        "docker",
+        "go",
+        "grafana",
+        "kubernetes",
+        "linux",
+        "prometheus",
+        "python"
+      ],
+      "skill_years": {
+        "ci/cd": 3.3,
+        "python": 3.3,
+        "grafana": 3.3,
+        "docker": 3.3,
+        "linux": 1.2,
+        "kubernetes": 3.3,
+        "prometheus": 3.3,
+        "ansible": 2.1
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_088_ethan_yilmaz",
+      "file": "syn_088_ethan_yilmaz.md",
+      "name": "Ethan Yilmaz",
+      "family": "backend",
+      "total_years": 10.9,
+      "skills": [
+        "django",
+        "fastapi",
+        "git",
+        "go",
+        "grpc",
+        "postgresql",
+        "python",
+        "rest apis",
+        "sql",
+        "terraform"
+      ],
+      "skill_years": {
+        "go": 5.5,
+        "grpc": 8.0,
+        "python": 8.4,
+        "fastapi": 8.3,
+        "django": 8.4,
+        "postgresql": 5.4,
+        "git": 8.4,
+        "sql": 2.6,
+        "terraform": 2.6,
+        "rest apis": 2.5
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_089_olga_zamora",
+      "file": "syn_089_olga_zamora.docx",
+      "name": "Olga Zamora",
+      "family": "mobile_qa",
+      "total_years": 7.2,
+      "skills": [
+        "cypress",
+        "git",
+        "graphql",
+        "java",
+        "typescript"
+      ],
+      "skill_years": {
+        "typescript": 7.2,
+        "graphql": 7.2,
+        "java": 7.2,
+        "git": 7.2,
+        "cypress": 7.2
+      },
+      "tags": []
+    },
+    {
+      "candidate_id": "syn_090_maya_iyer",
+      "file": "syn_090_maya_iyer.md",
+      "name": "Maya Iyer",
+      "family": "frontend",
+      "total_years": 3.0,
+      "skills": [
+        "css",
+        "cypress",
+        "docker",
+        "graphql",
+        "html",
+        "javascript",
+        "next.js",
+        "react",
+        "tailwind css",
+        "vite",
+        "webpack"
+      ],
+      "skill_years": {
+        "docker": 1.3,
+        "css": 3.0,
+        "cypress": 3.0,
+        "next.js": 1.3,
+        "javascript": 1.7,
+        "html": 1.7,
+        "graphql": 1.7,
+        "react": 1.7,
+        "vite": 1.7
+      },
+      "tags": []
+    }
+  ]
+}
