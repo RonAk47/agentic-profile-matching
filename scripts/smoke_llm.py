@@ -53,7 +53,7 @@ def main() -> int:
         print(f"[{'primary' if i == 0 else 'fallback'}] {type(model).__name__} / {label}")
 
         ok = [
-            _check("chat", lambda m=model: m.invoke("Reply with exactly: OK").content.strip()[:40]),
+            _check("chat", lambda m=model: m.invoke("Reply with exactly: OK").text.strip()[:40]),
             _check(
                 "structured_output",
                 lambda m=model: m.with_structured_output(SkillSplit).invoke(

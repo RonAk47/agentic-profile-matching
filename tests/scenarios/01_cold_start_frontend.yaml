@@ -1,0 +1,17 @@
+name: cold_start_frontend
+description: Paste a senior frontend JD, get a 3-round screen, then interview questions for the top pick.
+turns:
+  - jd: senior_frontend_react.md
+    expect:
+      intent: [new_search]
+      new_report: true
+      min_shortlist: 5
+  - say: Generate screening questions for the top candidate
+    expect:
+      intent: [interview]
+      new_report: false
+      reply_min_chars: 150
+  - say: done
+    expect:
+      intent: [done]
+      ended: true

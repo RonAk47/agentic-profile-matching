@@ -12,6 +12,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
     "langgraph>=1.0,<2",
     "langchain-core>=1.0,<2",
+    "langchain-google-genai>=4.0,<5",
     "langchain-groq>=1.0,<2",
     "langchain-openai>=1.0,<2",
     "chromadb>=1.0,<2",
@@ -45,6 +46,7 @@ ignore = ["S101"]  # assert is fine in tests
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/generate_resumes.py" = ["S311"]  # seeded random for synthetic data, not crypto
+"scripts/render_graph.py" = ["E501"]  # markdown table rows in the legend
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,13 @@
+name: explain_ranking
+description: Ask why one candidate outranks another; the answer should lean on the score breakdown.
+turns:
+  - jd: backend_python.md
+    expect:
+      intent: [new_search]
+      new_report: true
+  - say: Why did the candidate ranked 1 score higher than the one ranked 2?
+    expect:
+      intent: [explain, compare]
+      new_report: false
+      reply_contains_any: [must-have, must have, skill, experience, score]
+      reply_min_chars: 100

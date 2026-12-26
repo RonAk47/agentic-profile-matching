@@ -12,6 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
@@ -73,9 +74,20 @@ def canonical_skill(name: str) -> str:
     return SKILL_ALIASES.get(key, key)
 
 
-Skill = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
-ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
-LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+def _clip(limit: int):
+    # Gemini's tool calling ignores maxLength, so trim wordy model output instead of
+    # failing the whole call over one long field.
+    def clip(value: object) -> object:
+        return value.strip()[:limit] if isinstance(value, str) else value
+
+    return BeforeValidator(clip)
+
+
+Skill = Annotated[
+    str, _clip(60), StringConstraints(strip_whitespace=True, min_length=1, max_length=60)
+]
+ShortText = Annotated[str, _clip(300), StringConstraints(strip_whitespace=True, max_length=300)]
+LongText = Annotated[str, _clip(2000), StringConstraints(strip_whitespace=True, max_length=2000)]
 CandidateId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,64}$")]
 Unit = Annotated[float, Field(ge=0.0, le=1.0)]
 
@@ -304,11 +316,19 @@ class DeepAnalysis(_Model):
     gaps: list[ShortText] = Field(default_factory=list, max_length=6)
     risks: list[ShortText] = Field(default_factory=list, max_length=6)
     summary: LongText = ""
+    improvement_suggestions: list[ShortText] = Field(default_factory=list, max_length=6)
     error: ShortText | None = None
 
 
+class DeepAnalysisBatch(_Model):
+    """Round 2 output for several candidates reviewed in one call."""
+
+    analyses: list[DeepAnalysis] = Field(default_factory=list, max_length=25)
+
+
 class Recommendation(_Model):
-    """Round 3: the decision is rule-based, the rationale is LLM-written."""
+    """Round 3: the decision is rule-based; the rationale combines the scores with the
+    Round 2 review."""
 
     candidate_id: CandidateId
     decision: Decision
@@ -344,3 +364,10 @@ class MatchReport(_Model):
     ranking_changes: list[RankChange] = Field(default_factory=list)
     summary: LongText = ""
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class RouteDecision(_Model):
+    """What the router thinks the user wants this turn."""
+
+    intent: Intent
+    reason: ShortText = ""

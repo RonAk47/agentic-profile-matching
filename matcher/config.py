@@ -5,10 +5,11 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+KNOWN_PROVIDERS = ("gemini", "groq", "openrouter")
 
 
 class Settings(BaseSettings):
@@ -18,8 +19,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
+    # Priority order; providers without a key are skipped.
+    llm_providers: str = "gemini,groq,openrouter"
+    gemini_model: str = "gemini-3.5-flash-lite"
     groq_model: str = "openai/gpt-oss-120b"
     openrouter_model: str = "nvidia/nemotron-3.5-super-vl:free"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
@@ -29,6 +34,8 @@ class Settings(BaseSettings):
 
     llm_requests_per_second: float = Field(0.5, gt=0)  # ~30 RPM, Groq free-tier ceiling
     max_concurrency: int = Field(3, ge=1, le=10)
+    # Candidates reviewed per Round 2 LLM call; fewer calls, but bigger prompts.
+    analysis_batch_size: int = Field(5, ge=1, le=25)
 
     data_dir: Path = PROJECT_ROOT / "data"
 
@@ -51,6 +58,19 @@ class Settings(BaseSettings):
     borderline_threshold: float = 0.55
 
     log_level: str = "INFO"
+
+    @field_validator("llm_providers")
+    @classmethod
+    def _check_providers(cls, value: str) -> str:
+        names = [n.strip().lower() for n in value.split(",") if n.strip()]
+        unknown = sorted(set(names) - set(KNOWN_PROVIDERS))
+        if not names or unknown:
+            raise ValueError(f"LLM_PROVIDERS must list some of {KNOWN_PROVIDERS}, got {value!r}")
+        return ",".join(dict.fromkeys(names))
+
+    @property
+    def provider_order(self) -> list[str]:
+        return self.llm_providers.split(",")
 
     @model_validator(mode="after")
     def _check_consistency(self) -> Settings:
@@ -80,6 +100,10 @@ class Settings(BaseSettings):
     @property
     def chroma_dir(self) -> Path:
         return self.data_dir / "chroma"
+
+    @property
+    def llm_cache_path(self) -> Path:
+        return self.data_dir / "llm_cache.sqlite"
 
 
 @lru_cache(maxsize=1)

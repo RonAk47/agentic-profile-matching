@@ -31,3 +31,14 @@ def test_threshold_ordering(borderline, hire):
 def test_secrets_not_in_repr():
     s = make(groq_api_key="gsk_secret_value")
     assert "gsk_secret_value" not in repr(s)
+
+
+def test_provider_list_is_normalised():
+    s = Settings(_env_file=None, llm_providers=" Groq,gemini,groq ")
+    assert s.provider_order == ["groq", "gemini"]
+
+
+@pytest.mark.parametrize("value", ["", "groq,anthropic", " , "])
+def test_provider_list_rejects_bad_values(value):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, llm_providers=value)

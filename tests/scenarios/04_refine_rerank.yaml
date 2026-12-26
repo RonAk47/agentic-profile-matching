@@ -1,0 +1,14 @@
+name: refine_rerank
+description: Tighten the requirements in plain language and get a re-ranked list with the diff explained.
+turns:
+  - jd: backend_python.md
+    expect:
+      intent: [new_search]
+      new_report: true
+  - say: Make Kafka a must-have, we need streaming experience
+    expect:
+      intent: [refine]
+      new_report: true
+      ranking_changes: true
+      must_have_includes: [kafka]
+      reply_contains_any: [what changed]

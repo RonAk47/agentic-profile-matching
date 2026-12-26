@@ -1,0 +1,16 @@
+name: recover_then_search
+description: Small talk before any search must not crash or invent results; a real JD afterwards works.
+turns:
+  - say: hi there
+    expect:
+      intent: [chat]
+      new_report: false
+  - jd: ml_engineer.md
+    expect:
+      intent: [new_search]
+      new_report: true
+      min_shortlist: 3
+  - say: thanks, done
+    expect:
+      intent: [done]
+      ended: true

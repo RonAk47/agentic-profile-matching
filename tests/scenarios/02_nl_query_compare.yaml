@@ -1,0 +1,14 @@
+name: nl_query_compare
+description: Start from a one-line query instead of a JD, then compare the top three side by side.
+turns:
+  - say: Find me candidates with React and 3+ years of professional experience
+    expect:
+      intent: [new_search]
+      new_report: true
+      min_shortlist: 3
+      must_have_includes: [react]
+  - say: Compare the top 3 matches side by side
+    expect:
+      intent: [compare]
+      new_report: false
+      reply_min_chars: 150

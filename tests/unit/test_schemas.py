@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from matcher.schemas import (
     CandidateProfile,
+    InterviewQuestion,
     Requirements,
     RequirementsPatch,
     SkillRequirement,
@@ -58,6 +59,13 @@ def test_skill_weight_bounds(weight: float) -> None:
 def test_must_have_list_is_capped() -> None:
     with pytest.raises(ValidationError):
         _req(must=[f"skill{i}" for i in range(16)])
+
+
+def test_long_model_text_is_clipped_not_rejected() -> None:
+    q = InterviewQuestion(question="  Why?  ", targets="go", rationale="r" * 450)
+    assert q.question == "Why?"
+    assert len(q.rationale) == 300
+    assert len(SkillRequirement(skill="s" * 90).skill) == 60
 
 
 def test_patch_remove_and_add() -> None:

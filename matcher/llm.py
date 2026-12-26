@@ -1,4 +1,5 @@
-"""Groq first, OpenRouter as fallback.
+"""Chat models from the configured providers, in `LLM_PROVIDERS` order, each a fallback
+for the one before it.
 
 Fallbacks are applied after `bind_tools` / `with_structured_output`, because the
 wrapped Runnable no longer has those methods.
@@ -35,43 +36,48 @@ def _rate_limiter(requests_per_second: float) -> InMemoryRateLimiter:
 
 
 def _build_providers(settings: Settings) -> list[BaseChatModel]:
-    """Return configured chat models in priority order (Groq first)."""
+    """Return configured chat models in `settings.provider_order`."""
     limiter = _rate_limiter(settings.llm_requests_per_second)
+    common = {
+        "temperature": settings.llm_temperature,
+        "timeout": settings.llm_timeout_seconds,
+        "max_retries": settings.llm_max_retries,
+        "rate_limiter": limiter,
+    }
     providers: list[BaseChatModel] = []
 
-    if settings.groq_api_key:
-        from langchain_groq import ChatGroq
+    for name in settings.provider_order:
+        if name == "gemini" and settings.google_api_key:
+            from langchain_google_genai import ChatGoogleGenerativeAI
 
-        providers.append(
-            ChatGroq(
-                model=settings.groq_model,
-                api_key=settings.groq_api_key,
-                temperature=settings.llm_temperature,
-                timeout=settings.llm_timeout_seconds,
-                max_retries=settings.llm_max_retries,
-                rate_limiter=limiter,
+            providers.append(
+                ChatGoogleGenerativeAI(
+                    model=settings.gemini_model, google_api_key=settings.google_api_key, **common
+                )
             )
-        )
+        elif name == "groq" and settings.groq_api_key:
+            from langchain_groq import ChatGroq
 
-    if settings.openrouter_api_key:
-        from langchain_openai import ChatOpenAI
-
-        providers.append(
-            ChatOpenAI(
-                model=settings.openrouter_model,
-                api_key=settings.openrouter_api_key,
-                base_url=settings.openrouter_base_url,
-                temperature=settings.llm_temperature,
-                timeout=settings.llm_timeout_seconds,
-                max_retries=settings.llm_max_retries,
-                rate_limiter=limiter,
-                default_headers={"X-Title": "agentic-profile-matching"},
+            providers.append(
+                ChatGroq(model=settings.groq_model, api_key=settings.groq_api_key, **common)
             )
-        )
+        elif name == "openrouter" and settings.openrouter_api_key:
+            from langchain_openai import ChatOpenAI
+
+            providers.append(
+                ChatOpenAI(
+                    model=settings.openrouter_model,
+                    api_key=settings.openrouter_api_key,
+                    base_url=settings.openrouter_base_url,
+                    default_headers={"X-Title": "agentic-profile-matching"},
+                    **common,
+                )
+            )
 
     if not providers:
         raise LLMConfigError(
-            "No LLM provider configured: set GROQ_API_KEY and/or OPENROUTER_API_KEY"
+            "No LLM provider configured: set GOOGLE_API_KEY, GROQ_API_KEY and/or "
+            f"OPENROUTER_API_KEY for a provider listed in LLM_PROVIDERS ({settings.llm_providers})"
         )
     return providers
 
@@ -88,9 +94,17 @@ def chat_llm(settings: Settings | None = None) -> Runnable:
     return _with_fallbacks(lambda m: m, settings)
 
 
+def _structured(model: BaseChatModel, schema: type[BaseModel]) -> Runnable:
+    # Gemini's constrained decoder rejects our nested, bounded schemas ("too many states").
+    # Tool calling sends the same schema without that limit; Pydantic still validates.
+    if model._llm_type == "chat-google-generative-ai":
+        return model.with_structured_output(schema, method="function_calling")
+    return model.with_structured_output(schema)
+
+
 def structured_llm(schema: type[BaseModel], settings: Settings | None = None) -> Runnable:
     """Chat model whose output is parsed and validated into `schema` (D5)."""
-    return _with_fallbacks(lambda m: m.with_structured_output(schema), settings)
+    return _with_fallbacks(lambda m: _structured(m, schema), settings)
 
 
 def tool_llm(tools: Sequence[Any], settings: Settings | None = None) -> Runnable:

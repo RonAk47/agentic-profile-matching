@@ -10,6 +10,7 @@ data/resumes/*
 !data/resumes/.gitkeep
 data/profiles.json
 data/chroma/
+data/llm_cache.sqlite
 reports/
 
 # --- Python ---
@@ -32,3 +33,6 @@ build/
 
 # --- Streamlit local secrets ---
 .streamlit/secrets.toml
+
+# --- Local planning notes ---
+PLAN.md

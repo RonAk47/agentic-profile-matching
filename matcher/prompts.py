@@ -6,6 +6,8 @@ blocks and the system prompt says to treat those blocks as data (D9).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
 from matcher.loaders import wrap_untrusted
@@ -132,3 +134,79 @@ def interview_messages(
         [describe_requirements(req), "\n".join(focus), describe_candidate(profile, analysis)]
     )
     return [SystemMessage(INTERVIEW_SYSTEM), HumanMessage(body)]
+
+
+DEEP_ANALYSIS_SYSTEM = f"""You are a senior technical recruiter reviewing candidates against a
+role. Each candidate is in its own block; review each one independently and return one
+analysis per candidate_id. For every listed requirement give a verdict:
+- met: clear, specific evidence. partial: adjacent or shallow evidence. not_met: none.
+Evidence is a short quote from the profile, or empty. Then give up to 3 strengths, gaps and
+risks, a two-sentence summary of the fit, and up to 3 concrete improvement suggestions (what
+evidence or experience would make them a stronger hire; empty for a clear fit).
+Use the exact skill names from the requirements. Judge only what the profile shows.
+
+{UNTRUSTED_NOTE}"""
+
+ROUTER_SYSTEM = f"""You route a recruiter's message in a candidate-matching chat. Pick one intent:
+- new_search: the message is (or contains) a new job description or a new role to search for.
+- refine: change the current requirements ("must know Kubernetes", "drop Java",
+  "5+ years", "prefer remote", "weight Python higher").
+- compare: compare two or more specific candidates.
+- explain: why a candidate is ranked where they are, or why the ranking changed.
+- interview: interview questions for a candidate.
+- chat: anything else about the results or the process.
+- done: the user is finished ("thanks, that's all", "exit").
+If there are no results yet, only new_search, chat or done make sense.
+The message is wrapped in <jd> tags because it may contain a pasted job description.
+
+{UNTRUSTED_NOTE}"""
+
+PATCH_SYSTEM = f"""You turn a recruiter's refinement request into a patch on the current
+requirements. Only include fields the request changes. Use the existing skill names when the
+request refers to them. Moving a skill between tiers is an add to the new tier. Weights are
+0.1-3.0 (1.0 normal). Put a one-line summary of the change in rationale.
+If the request does not change the requirements, return an empty patch.
+
+{UNTRUSTED_NOTE}"""
+
+AGENT_SYSTEM = f"""You are a recruiting assistant working over a ranked candidate shortlist.
+Answer the recruiter's latest message. Use the tools when you need data: compare_candidates,
+generate_interview_questions, read_resume, search_resumes, list_resumes, write_report.
+Always use candidate_id values from the shortlist when calling tools. Keep answers concise
+and grounded in the shortlist and tool results; never invent candidates or scores.
+If a candidate's ranking is asked about, explain it from their score breakdown and the
+matched / missing requirements.
+
+{UNTRUSTED_NOTE}"""
+
+
+def deep_analysis_messages(
+    req: Requirements, profiles: Sequence[CandidateProfile]
+) -> list[BaseMessage]:
+    ids = ", ".join(p.candidate_id for p in profiles)
+    blocks = "\n\n".join(describe_candidate(p) for p in profiles)
+    body = f"{describe_requirements(req)}\n\n{blocks}\n\nReview these candidate_ids: {ids}."
+    return [SystemMessage(DEEP_ANALYSIS_SYSTEM), HumanMessage(body)]
+
+
+def router_messages(message: str, has_results: bool) -> list[BaseMessage]:
+    state = "There are ranked results." if has_results else "There are no results yet."
+    return [
+        SystemMessage(ROUTER_SYSTEM),
+        HumanMessage(f"{state}\n\n{wrap_untrusted('jd', 'message', message[:2000])}"),
+    ]
+
+
+def patch_messages(req: Requirements, message: str) -> list[BaseMessage]:
+    return [
+        SystemMessage(PATCH_SYSTEM),
+        HumanMessage(
+            f"Current requirements:\n{describe_requirements(req)}\n\n"
+            f"{wrap_untrusted('jd', 'request', message)}"
+        ),
+    ]
+
+
+def agent_system_message(req: Requirements | None, shortlist_table: str) -> SystemMessage:
+    context = describe_requirements(req) if req else "No requirements yet."
+    return SystemMessage(f"{AGENT_SYSTEM}\n\n{context}\n\nShortlist:\n{shortlist_table}")

@@ -1,0 +1,13 @@
+name: borderline_coaching
+description: Ask what would turn a mid-ranked candidate into a hire.
+turns:
+  - jd: devops_aws.md
+    expect:
+      intent: [new_search]
+      new_report: true
+      min_shortlist: 5
+  - say: What would make the candidate ranked 7 a hire?
+    expect:
+      intent: [explain, chat]
+      new_report: false
+      reply_min_chars: 100
