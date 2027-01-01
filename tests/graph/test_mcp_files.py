@@ -7,9 +7,10 @@ import pytest
 from langchain_core.messages import AIMessage
 from pydantic import SecretStr
 
+from matcher.candidate_db import write_candidate_db
 from matcher.llm import tool_llm
-from matcher.matching_agent import FILE_TOOLS
-from matcher.mcp_client import McpClient
+from matcher.matching_agent import DATABASE_TOOLS, FILE_TOOLS
+from matcher.mcp_client import CANDIDATE_DB_SERVER, McpClient
 from matcher.schemas import Intent
 from tests.fakes import BACKEND_JD, tool_call
 
@@ -49,6 +50,33 @@ def test_agent_reads_and_writes_files_over_mcp(make_session, llms, files, settin
     assert '<resume id="cand_01"' in read_result.content
     assert "notes.md" in result.content
     assert [p.read_text() for p in settings.data_dir.rglob("notes.md")] == ["# Notes"]
+
+
+@pytest.fixture
+def database(settings, profiles):
+    write_candidate_db(settings.candidate_db_path, profiles)
+    with McpClient(settings, CANDIDATE_DB_SERVER) as client:
+        yield client
+
+
+def test_one_run_uses_both_mcp_servers(make_session, llms, files, database, profiles):
+    ask(
+        make_session(files=files, database=database),
+        llms,
+        tool_call("query_candidates", {"min_years": 0, "limit": 50}, "t1"),
+        tool_call("read_resume", {"candidate_id": "cand_01"}, "t2"),
+        AIMessage("Done."),
+    )
+    query, resume = [m for m in llms.calls["tool_model"][-1] if m.type == "tool"]
+    assert f'"total": {len(profiles)}' in query.content
+    assert "Kafka" in resume.content
+
+
+def test_one_server_down_leaves_the_other_usable(make_session, llms, files, settings):
+    with McpClient(settings, "matcher.no_such_server") as broken:
+        ask(make_session(files=files, database=broken), llms, AIMessage("Ok."))
+    assert set(FILE_TOOLS) <= set(llms.bound_tools)
+    assert not set(DATABASE_TOOLS) & set(llms.bound_tools)
 
 
 def test_only_the_milestone_1_file_tools_are_offered(make_session, llms, files):

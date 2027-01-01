@@ -109,6 +109,6 @@ def test_runner_drives_the_graph_offline(make_session, llms):
 def test_scenario_against_real_llms(scenario):
     from scripts.run_scenarios import build_engine
 
-    graph, settings, files = build_engine()
-    with files:
+    graph, settings, (files, database) = build_engine()
+    with files, database:
         assert run_scenario(graph, scenario, settings.jds_dir) == []

@@ -98,9 +98,17 @@ class McpServer(FastMCP):
         if self._tool_manager.get_tool(name) is None:
             raise protocol_error(ErrorCode.INVALID_INPUT, "unknown tool")
 
+    def _reject_unknown_arguments(self, name: str, arguments: dict[str, Any]) -> None:
+        # The SDK drops these silently, so a misspelt filter would look like it worked.
+        tool = self._tool_manager.get_tool(name)
+        allowed = tool.parameters.get("properties", {}) if tool else {}
+        if set(arguments) - set(allowed):
+            raise SandboxError(f"unknown argument; allowed: {', '.join(sorted(allowed)) or 'none'}")
+
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         # Tool failures go back as results so the model can recover.
         try:
+            self._reject_unknown_arguments(name, arguments)
             return await super().call_tool(name, arguments)
         except Exception as exc:
             code, message = describe_error(exc)

@@ -48,6 +48,10 @@ class StorageSettings(BaseSettings):
     def reports_dir(self) -> Path:
         return self.data_dir / "reports"
 
+    @property
+    def candidate_db_path(self) -> Path:
+        return self.data_dir / "candidates.sqlite"
+
 
 class Settings(StorageSettings):
     google_api_key: SecretStr | None = None

@@ -140,9 +140,10 @@ def run_scenario(graph, scenario: Scenario, jds_dir: Path) -> list[str]:
 
 
 def build_engine(shortlist: int | None = None, cache: bool = False):
+    from matcher.candidate_db import write_candidate_db
     from matcher.config import get_settings
     from matcher.matching_agent import build_graph
-    from matcher.mcp_client import McpClient
+    from matcher.mcp_client import CANDIDATE_DB_SERVER, McpClient
     from matcher.profiles import load_profiles
     from matcher.tools.rag import ResumeIndex
 
@@ -156,14 +157,17 @@ def build_engine(shortlist: int | None = None, cache: bool = False):
     profiles = load_profiles(settings.profiles_path)
     if not profiles:
         raise SystemExit("No profiles found. Run: .venv/bin/python scripts/ingest.py")
+    write_candidate_db(settings.candidate_db_path, profiles)
     files = McpClient(settings)
+    database = McpClient(settings, CANDIDATE_DB_SERVER)
     graph = build_graph(
         profiles=profiles,
         index=ResumeIndex(settings),
         settings=settings,
         files=files,
+        database=database,
     )
-    return graph, settings, files
+    return graph, settings, (files, database)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -185,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    graph, settings, files = build_engine(args.shortlist, args.cache)
+    graph, settings, (files, database) = build_engine(args.shortlist, args.cache)
     configure_logging(settings.log_level)
     scenarios = [s for s in load_scenarios() if not args.names or s.name in args.names]
     if not scenarios:
@@ -193,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     failed = 0
-    with files:
+    with files, database:
         for sc in scenarios:
             start = time.perf_counter()
             try:

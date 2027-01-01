@@ -67,6 +67,7 @@ ToolLLMFactory = Callable[[Sequence[BaseTool]], Runnable]
 MAX_TOOL_STEPS = 4
 # Not watch_directory or batch_process: a chat turn should not block or read in bulk.
 FILE_TOOLS = ("list_resumes", "read_resume", "search_files", "write_report")
+DATABASE_TOOLS = ("query_candidates", "skill_statistics")
 FEEDBACK_PROMPT = "Refine the search, compare candidates, ask for interview questions, or say done."
 
 
@@ -225,13 +226,13 @@ def summarize(report: MatchReport, changes: list[RankChange], errors: list[str])
     return "\n".join(lines)
 
 
-def _file_tools(files: McpClient | None) -> list[BaseTool]:
-    if files is None:
+def _mcp_tools(client: McpClient | None, names: Sequence[str]) -> list[BaseTool]:
+    if client is None:
         return []
     try:
-        return files.tools(FILE_TOOLS)
+        return client.tools(names)
     except McpClientError as exc:
-        # The other tools still work, so answer without files instead of failing the turn.
+        # The other tools still work, so answer without these instead of failing the turn.
         log.warning("event=mcp_tools_unavailable error=%s", type(exc).__name__)
         return []
 
@@ -245,6 +246,7 @@ def build_graph(
     structured: StructuredFactory | None = None,
     tool_model: ToolLLMFactory | None = None,
     files: McpClient | None = None,
+    database: McpClient | None = None,
     checkpointer: Any = None,
 ):
     """Wire up the graph. LLMs, index and MCP client are injected so tests can pass fakes."""
@@ -450,7 +452,7 @@ def build_graph(
         tools = make_matching_tools(
             lambda: ctx, chat=chat, structured=structured, settings=settings
         ) + make_rag_tools(index)
-        tools += _file_tools(files)
+        tools += _mcp_tools(files, FILE_TOOLS) + _mcp_tools(database, DATABASE_TOOLS)
         by_name = {t.name: t for t in tools}
         model = _tool_model(tools)
 

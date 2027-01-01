@@ -24,6 +24,7 @@ from matcher.telemetry import observe
 log = logging.getLogger(__name__)
 
 FILESYSTEM_SERVER = "matcher.filesystem_mcp_server"
+CANDIDATE_DB_SERVER = "matcher.candidate_db_mcp_server"
 REQUEST_TIMEOUT = 408  # the SDK's code for a request that got no reply in time
 DISCOVERY_TIMEOUT = 5.0
 SHUTDOWN_TIMEOUT = 10.0

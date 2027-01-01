@@ -5,6 +5,7 @@ import threading
 
 import pytest
 
+from matcher.candidate_db import CandidateDatabase
 from matcher.loaders import unwrap_untrusted, wrap_untrusted
 from matcher.mcp_client import McpCallError, McpClient
 from matcher.profiles import load_profile_cache
@@ -62,7 +63,9 @@ def test_dropped_in_resume_becomes_searchable(files, folder, index, store, refre
     assert "cand_03" in str(index.search("Rust Kubernetes", 3))
 
 
-def test_refresh_is_idempotent_then_tracks_edits_and_removals(folder, index, store, refresher):
+def test_refresh_is_idempotent_then_tracks_edits_and_removals(
+    settings, folder, index, store, refresher
+):
     refresher.refresh()
     assert not refresher.refresh().any_change
     write(folder, "cand_01", "Golang")
@@ -71,6 +74,8 @@ def test_refresh_is_idempotent_then_tracks_edits_and_removals(folder, index, sto
     assert (result.added, result.changed, result.removed) == (0, 1, 1)
     assert list(store) == ["cand_01"]
     assert index.count() == 1
+    database = CandidateDatabase(settings.candidate_db_path)
+    assert [c["candidate_id"] for c in database.query()["candidates"]] == ["cand_01"]
 
 
 def test_unreadable_file_keeps_its_last_good_profile(folder, settings, store, refresher):

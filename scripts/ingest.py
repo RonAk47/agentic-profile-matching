@@ -12,6 +12,7 @@ import argparse
 import logging
 import sys
 
+from matcher.candidate_db import write_candidate_db
 from matcher.config import get_settings
 from matcher.llm import structured_llm
 from matcher.loaders import ExtractedDocument, wrap_untrusted
@@ -60,6 +61,7 @@ def main() -> int:
         return 1
 
     synced = ResumeIndex(settings).sync(profiles)
+    write_candidate_db(settings.candidate_db_path, profiles)
     print(
         f"profiles: {len(profiles)} ({stats['reused']} reused, {stats['extracted']} extracted,"
         f" {stats['failed']} failed)"

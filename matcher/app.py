@@ -11,6 +11,7 @@ import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 
+from matcher.candidate_db import write_candidate_db
 from matcher.checkpoints import (
     delete_conversation,
     open_checkpointer,
@@ -22,7 +23,7 @@ from matcher.llm import LLMConfigError
 from matcher.llm_monitor import STATS
 from matcher.logging_setup import configure_logging
 from matcher.matching_agent import build_graph
-from matcher.mcp_client import McpClient, McpClientError
+from matcher.mcp_client import CANDIDATE_DB_SERVER, McpClient, McpClientError
 from matcher.profiles import load_profiles
 from matcher.refresh import ProfileStore, RefreshError, ResumeRefresher, ResumeWatcher
 from matcher.schemas import DeepAnalysis, MatchReport, RankChange, Recommendation
@@ -118,6 +119,7 @@ def load_engine():
         return None
     store = ProfileStore(profiles)
     index = ResumeIndex(settings)
+    write_candidate_db(settings.candidate_db_path, profiles)
     files = McpClient(settings)
     refresher = ResumeRefresher(settings, files, index, store)
     if settings.auto_refresh:
@@ -128,6 +130,7 @@ def load_engine():
         index=index,
         settings=settings,
         files=files,
+        database=McpClient(settings, CANDIDATE_DB_SERVER),
         checkpointer=open_checkpointer(settings),
     )
     return Engine(graph, refresher)

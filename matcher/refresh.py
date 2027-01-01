@@ -9,6 +9,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from matcher.candidate_db import write_candidate_db
 from matcher.config import Settings
 from matcher.loaders import ExtractedDocument, unwrap_untrusted
 from matcher.mcp_client import McpCallError, McpClient, McpUnavailableError
@@ -119,9 +120,10 @@ class ResumeRefresher:
         if updated or removed:
             save_profile_cache(self._settings.profiles_path, fresh)
         profiles = {cid: c.profile for cid, c in fresh.items()}
-        # Always synced: repairs the index if an earlier run stopped after saving the cache.
+        # Always synced: repairs both stores if an earlier run stopped after saving the cache.
         if profiles:
             self._index.sync(profiles)
+            write_candidate_db(self._settings.candidate_db_path, profiles)
         self._store.replace(profiles)
         added = sum(cid not in cache for cid in updated)
         return RefreshResult(added, len(updated) - added, len(removed), failed, len(profiles))
