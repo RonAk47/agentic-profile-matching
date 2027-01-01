@@ -68,6 +68,9 @@ class Settings(StorageSettings):
     # Candidates reviewed per Round 2 LLM call; fewer calls, but bigger prompts.
     analysis_batch_size: int = Field(5, ge=1, le=25)
 
+    mcp_startup_timeout_seconds: float = Field(20.0, gt=0, le=120)
+    mcp_call_timeout_seconds: float = Field(60.0, gt=0, le=900)
+
     max_jd_chars: int = Field(20_000, ge=500)
 
     w_must: float = 0.45
@@ -99,6 +102,8 @@ class Settings(StorageSettings):
             raise ValueError(f"Scoring weights must sum to 1.0, got {total:.3f}")
         if not 0 < self.borderline_threshold < self.hire_threshold <= 1:
             raise ValueError("Require 0 < borderline_threshold < hire_threshold <= 1")
+        if self.mcp_call_timeout_seconds <= self.watch_max_seconds:
+            raise ValueError("MCP_CALL_TIMEOUT_SECONDS must be above WATCH_MAX_SECONDS")
         return self
 
     @property
