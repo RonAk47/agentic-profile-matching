@@ -57,3 +57,17 @@ The fitted maps do not beat a constant, so none is used.
   where the rubric says NO_HIRE; the tenth is HIRE where it says BORDERLINE.
 - A requirement cannot say "FastAPI or Django", so the backend job asks for FastAPI while the rubric
   accepts either.
+
+## Ranking drift
+
+`evals/baseline.json` stores the top 10, their decisions and NDCG for each job.
+
+| Check | Catches |
+|---|---|
+| App startup, log line `event=ranking_drift` | weights or thresholds changed in `.env` |
+| `scripts/evaluate.py --check-drift` | changed scoring code, for CI (exit code 1) |
+| `scripts/evaluate.py --check-drift --live` | changed embeddings, index or parsed profiles |
+
+A job has drifted when more than one candidate left the top 10, someone moved more than two places, any
+decision changed, or NDCG fell by more than 0.02. After an intended change, run `--write` and
+review the new baseline in the pull request.

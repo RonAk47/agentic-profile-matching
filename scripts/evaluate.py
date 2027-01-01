@@ -4,6 +4,7 @@
 .venv/bin/python scripts/evaluate.py --live      # current index, profiles and .env settings
 .venv/bin/python scripts/evaluate.py --write     # also save evals/REPORT.md
 .venv/bin/python scripts/evaluate.py --refreeze  # rebuild evals/snapshot.json
+    .venv/bin/python scripts/evaluate.py --check-drift [--live]  # exit code 1 on drift
 """
 
 import argparse
@@ -11,6 +12,7 @@ import json
 import sys
 
 from matcher.config import Settings, get_settings
+from matcher.drift import BASELINE_PATH, build_baseline, compare, load_baseline
 from matcher.evaluation import (
     EVALS_DIR,
     EvalCase,
@@ -43,11 +45,16 @@ def live_snapshot(cases: list[EvalCase], settings: Settings) -> Snapshot:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--live", action="store_true", help="use the current index and settings")
-    parser.add_argument("--write", action="store_true", help="save evals/REPORT.md")
+    parser.add_argument("--write", action="store_true", help="save the report and baseline")
     parser.add_argument("--refreeze", action="store_true", help="rebuild evals/snapshot.json")
+    parser.add_argument("--check-drift", action="store_true", help="compare with the baseline")
     args = parser.parse_args()
+    if args.check_drift and (args.write or args.refreeze):
+        parser.error("check drift first, then save a new baseline in a separate run")
     if args.live and args.write:
-        parser.error("the saved report always describes the frozen snapshot; drop --live")
+        parser.error(
+            "the saved report and baseline always describe the frozen snapshot; drop --live"
+        )
 
     cases = load_cases()
     # The saved report describes the shipped defaults, not one machine's .env.
@@ -62,8 +69,23 @@ def main() -> int:
     text = render_markdown(evaluate(cases, snapshot, settings))
     if args.write:
         REPORT_PATH.write_text(text, encoding="utf-8")
+        baseline = build_baseline(cases, snapshot, settings)
+        BASELINE_PATH.write_text(
+            json.dumps({k: v.model_dump(mode="json") for k, v in baseline.items()}, indent=1) + "\n"
+        )
     print(text)
-    return 0
+    return check_drift(cases, snapshot, settings) if args.check_drift else 0
+
+
+def check_drift(cases: list[EvalCase], snapshot: Snapshot, settings: Settings) -> int:
+    drifts = compare(cases, snapshot, settings, load_baseline())
+    for d in drifts:
+        print(
+            f"{'DRIFT' if d.drifted else 'ok':<6}{d.case_id:<24}overlap {d.overlap:.2f}  "
+            f"largest move {d.largest_move}  decisions changed {d.decision_changes}  "
+            f"NDCG drop {d.ndcg_drop:+.4f}"
+        )
+    return int(any(d.drifted for d in drifts))
 
 
 if __name__ == "__main__":

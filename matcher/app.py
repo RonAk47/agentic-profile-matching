@@ -19,6 +19,7 @@ from matcher.checkpoints import (
     purge_expired,
 )
 from matcher.config import get_settings
+from matcher.drift import check_at_startup
 from matcher.llm import LLMConfigError
 from matcher.llm_monitor import STATS
 from matcher.logging_setup import configure_logging
@@ -117,6 +118,7 @@ def load_engine():
     profiles = load_profiles(settings.profiles_path)
     if not profiles:
         return None
+    check_at_startup(settings)
     store = ProfileStore(profiles)
     index = ResumeIndex(settings)
     write_candidate_db(settings.candidate_db_path, profiles)

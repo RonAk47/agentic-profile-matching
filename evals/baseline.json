@@ -1,0 +1,62 @@
+{
+ "backend_python": {
+  "top": {
+   "syn_009_oscar_iyer": "HIRE",
+   "syn_010_arjun_lindqvist": "BORDERLINE",
+   "syn_088_ethan_yilmaz": "BORDERLINE",
+   "syn_075_isla_petrov": "BORDERLINE",
+   "syn_033_samir_tanaka": "BORDERLINE",
+   "syn_074_grace_okafor": "NO_HIRE",
+   "syn_077_pablo_varga": "BORDERLINE",
+   "syn_015_olga_lindqvist": "NO_HIRE",
+   "syn_013_victor_holm": "NO_HIRE",
+   "syn_031_diego_nakamura": "NO_HIRE"
+  },
+  "ndcg": 1.0
+ },
+ "devops_aws": {
+  "top": {
+   "syn_047_jonah_lindqvist": "HIRE",
+   "syn_013_victor_holm": "BORDERLINE",
+   "syn_015_olga_lindqvist": "BORDERLINE",
+   "syn_079_kenji_fischer": "BORDERLINE",
+   "syn_077_pablo_varga": "BORDERLINE",
+   "syn_022_mia_quintero": "NO_HIRE",
+   "syn_087_elena_bianchi": "NO_HIRE",
+   "syn_049_hugo_tanaka": "NO_HIRE",
+   "syn_014_tara_lambert": "NO_HIRE",
+   "syn_066_felix_mendes": "NO_HIRE"
+  },
+  "ndcg": 0.8312
+ },
+ "ml_engineer": {
+  "top": {
+   "syn_015_olga_lindqvist": "HIRE",
+   "syn_027_lucas_whitlock": "BORDERLINE",
+   "syn_018_wen_jansen": "BORDERLINE",
+   "syn_031_diego_nakamura": "BORDERLINE",
+   "syn_051_elena_moreau": "BORDERLINE",
+   "syn_043_kenji_petrov": "BORDERLINE",
+   "syn_016_freya_eriksen": "NO_HIRE",
+   "syn_025_mateo_eriksen": "NO_HIRE",
+   "syn_083_freya_bianchi": "NO_HIRE",
+   "syn_067_isla_quintero": "NO_HIRE"
+  },
+  "ndcg": 1.0
+ },
+ "senior_frontend_react": {
+  "top": {
+   "syn_002_chloe_delacroix": "BORDERLINE",
+   "syn_028_noah_sato": "BORDERLINE",
+   "syn_003_victor_kowalski": "BORDERLINE",
+   "syn_001_ruth_quintero": "BORDERLINE",
+   "syn_007_diego_achebe": "BORDERLINE",
+   "syn_004_noah_fischer": "BORDERLINE",
+   "syn_020_hana_whitlock": "BORDERLINE",
+   "syn_046_oscar_moreau": "NO_HIRE",
+   "syn_032_chloe_moreau": "BORDERLINE",
+   "syn_034_oscar_bianchi": "NO_HIRE"
+  },
+  "ndcg": 1.0
+ }
+}
