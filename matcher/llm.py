@@ -13,13 +13,20 @@ from functools import lru_cache
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_core.runnables import Runnable
 from pydantic import BaseModel
 
 from matcher.config import Settings, get_settings
+from matcher.llm_monitor import ProviderMonitor, TimedRateLimiter
 
 logger = logging.getLogger(__name__)
+
+
+PROVIDER_NAMES = {
+    "chat-google-generative-ai": "gemini",
+    "groq-chat": "groq",
+    "openai-chat": "openrouter",
+}
 
 
 class LLMConfigError(RuntimeError):
@@ -27,10 +34,10 @@ class LLMConfigError(RuntimeError):
 
 
 @lru_cache(maxsize=1)
-def _rate_limiter(requests_per_second: float) -> InMemoryRateLimiter:
+def _rate_limiter(requests_per_second: float) -> TimedRateLimiter:
     # One limiter per process: it throttles our own request rate across all nodes,
     # including parallel Round 2 branches.
-    return InMemoryRateLimiter(
+    return TimedRateLimiter(
         requests_per_second=requests_per_second, check_every_n_seconds=0.1, max_bucket_size=3
     )
 
@@ -82,11 +89,30 @@ def _build_providers(settings: Settings) -> list[BaseChatModel]:
     return providers
 
 
+def _monitored(
+    models: list[BaseChatModel], configure: Callable[[BaseChatModel], Runnable]
+) -> list[Runnable]:
+    names = [PROVIDER_NAMES.get(m._llm_type, m._llm_type) for m in models]
+    return [
+        configure(model).with_config(
+            callbacks=[
+                ProviderMonitor(
+                    name,
+                    getattr(model, "model_name", None) or getattr(model, "model", "-"),
+                    position,
+                    names[position] if position < len(names) else None,
+                )
+            ]
+        )
+        for position, (name, model) in enumerate(zip(names, models, strict=True), start=1)
+    ]
+
+
 def _with_fallbacks(
     configure: Callable[[BaseChatModel], Runnable], settings: Settings | None = None
 ) -> Runnable:
     settings = settings or get_settings()
-    primary, *fallbacks = [configure(m) for m in _build_providers(settings)]
+    primary, *fallbacks = _monitored(_build_providers(settings), configure)
     return primary.with_fallbacks(fallbacks) if fallbacks else primary
 
 

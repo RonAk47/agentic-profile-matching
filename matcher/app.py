@@ -19,6 +19,7 @@ from matcher.checkpoints import (
 )
 from matcher.config import get_settings
 from matcher.llm import LLMConfigError
+from matcher.llm_monitor import STATS
 from matcher.logging_setup import configure_logging
 from matcher.matching_agent import build_graph
 from matcher.mcp_client import McpClient
@@ -85,6 +86,21 @@ def shortlist_rows(report: MatchReport) -> list[dict[str, Any]]:
 
 def short_echo(text: str) -> str:
     return text if len(text) <= MAX_ECHO_CHARS else text[:MAX_ECHO_CHARS] + " …"
+
+
+def provider_rows(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "Provider": p["provider"],
+            "Calls": p["calls"],
+            "Cached": p["cached"],
+            "Failures": ", ".join(f"{k} {n}" for k, n in sorted(p["failure_kinds"].items())) or "0",
+            "Fallbacks": p["fallbacks"],
+            "p50 ms": p["p50_ms"],
+            "p95 ms": p["p95_ms"],
+        }
+        for p in snapshot
+    ]
 
 
 @st.cache_resource(show_spinner="Loading resumes and index…")
@@ -269,6 +285,11 @@ def main() -> None:
         if values.get("errors"):
             with st.expander("Warnings"):
                 st.markdown("\n".join(f"- {e}" for e in values["errors"]))
+
+    # Drawn last, so it includes the turn that just ran.
+    if stats := STATS.snapshot():
+        with st.sidebar.expander("LLM providers (since start)"):
+            st.dataframe(provider_rows(stats), hide_index=True)
 
 
 if __name__ == "__main__":
