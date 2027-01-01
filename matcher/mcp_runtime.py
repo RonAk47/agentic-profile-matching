@@ -1,7 +1,7 @@
 """Shared base for this project's MCP servers: error handling and request logging.
 
 FastMCP 1.x has no middleware and no public access to the protocol server it wraps, so this
-module is the one place that uses its private `_mcp_server` and managers.
+module and `mcp_stdio` use its private `_mcp_server` and managers. Nothing else should.
 """
 
 from __future__ import annotations
@@ -84,6 +84,10 @@ class McpServer(FastMCP):
         super().__init__(name, instructions=instructions)
         self._mcp_server.version = version("agentic-profile-matching")
         handlers = self._mcp_server.request_handlers
+        # The SDK session answers `initialize` itself, so it has no handler here.
+        self.methods = frozenset(
+            {"initialize", *(t.model_fields["method"].default for t in handlers)}
+        )
         for request_type, handler in list(handlers.items()):
             method = request_type.model_fields["method"].default
             handlers[request_type] = self._observed(method, handler)
@@ -91,6 +95,8 @@ class McpServer(FastMCP):
     def _observed(self, method: str, handler: Handler) -> Handler:
         async def wrapper(request: Any) -> types.ServerResult:
             with observe("mcp_request", method=method) as observation:
+                if isinstance(request, types.CallToolRequest):
+                    self._require_tool(request.params.name)
                 result = await handler(request)
                 # Tool failures are returned to the model as results, not raised.
                 if isinstance(result.root, types.CallToolResult) and result.root.isError:
@@ -98,6 +104,11 @@ class McpServer(FastMCP):
                 return result
 
         return wrapper
+
+    def _require_tool(self, name: str) -> None:
+        # Checked before the SDK's handler, which would turn this into a tool result.
+        if self._tool_manager.get_tool(name) is None:
+            raise protocol_error(ErrorCode.INVALID_INPUT, "unknown tool")
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         """Run a tool. Failures become results the model can read and recover from."""

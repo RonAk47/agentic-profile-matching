@@ -33,7 +33,7 @@ def data_dir(tmp_path):
 
 
 def exchange(data_dir, *messages, wanted):
-    """Send raw JSON-RPC lines and return (`wanted` responses by id, stderr)."""
+    """Send messages (a str goes as is); return (`wanted` responses by id, stderr)."""
     process = subprocess.Popen(  # noqa: S603 - fixed command
         [sys.executable, *COMMAND],
         stdin=subprocess.PIPE,
@@ -44,7 +44,8 @@ def exchange(data_dir, *messages, wanted):
     )
     try:
         for message in messages:
-            process.stdin.write(json.dumps(message) + "\n")
+            line = message if isinstance(message, str) else json.dumps(message)
+            process.stdin.write(line + "\n")
         process.stdin.flush()
         # Every stdout line must be JSON-RPC; json.loads fails on anything else.
         responses = [json.loads(process.stdout.readline()) for _ in range(wanted)]

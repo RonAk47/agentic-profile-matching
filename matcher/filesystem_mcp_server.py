@@ -7,22 +7,20 @@ stdout carries protocol messages only. Logs go to stderr.
 from __future__ import annotations
 
 import inspect
-import io
 import json
 import logging
 import sys
-from contextlib import redirect_stdout
 from urllib.parse import unquote
 
 import anyio
 from anyio import to_thread
 from mcp import types
-from mcp.server.stdio import stdio_server
 
 from matcher.config import StorageSettings
 from matcher.loaders import SUPPORTED_SUFFIXES
 from matcher.logging_setup import configure_logging
 from matcher.mcp_runtime import McpServer
+from matcher.mcp_stdio import serve_stdio
 from matcher.tools.fs_tools import FileSandbox
 
 log = logging.getLogger(__name__)
@@ -132,15 +130,6 @@ def create_server(settings: StorageSettings) -> McpServer:
     _register_tools(server, sandbox)
     _register_resources(server, sandbox)
     return server
-
-
-async def serve_stdio(server: McpServer) -> None:
-    protocol_out = anyio.wrap_file(io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8"))
-    lowlevel = server._mcp_server
-    # A stray print() in any dependency would corrupt the protocol stream; send it to stderr.
-    with redirect_stdout(sys.stderr):
-        async with stdio_server(stdout=protocol_out) as (read, write):
-            await lowlevel.run(read, write, lowlevel.create_initialization_options())
 
 
 def main() -> int:
