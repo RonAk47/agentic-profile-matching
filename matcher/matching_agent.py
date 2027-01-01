@@ -12,7 +12,6 @@ a small tool-calling loop. Every turn ends in `human_feedback`, which pauses on 
 from __future__ import annotations
 
 import functools
-import inspect
 import logging
 import time
 from collections.abc import Callable, Sequence
@@ -27,13 +26,12 @@ from langchain_core.messages import (
 )
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import Send, interrupt
 
-from matcher import prompts, schemas
+from matcher import prompts
+from matcher.checkpoints import memory_checkpointer
 from matcher.config import Settings, get_settings
 from matcher.llm import chat_llm, structured_llm, tool_llm
 from matcher.mcp_client import McpClient, McpClientError
@@ -100,17 +98,6 @@ class MatchState(TypedDict, total=False):
 class AnalysisTask(TypedDict):
     requirements: Requirements
     profiles: list[CandidateProfile]
-
-
-def make_checkpointer() -> InMemorySaver:
-    """In-memory checkpoints that only deserialize our own schema classes (plus LangGraph's
-    built-in safe types such as messages)."""
-    allowed = [
-        (schemas.__name__, name)
-        for name, obj in vars(schemas).items()
-        if inspect.isclass(obj) and obj.__module__ == schemas.__name__
-    ]
-    return InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=allowed))
 
 
 def _timed(name: str):
@@ -546,4 +533,6 @@ def build_graph(
     g.add_edge("human_feedback", "route_intent")
     g.add_edge("goodbye", END)
 
-    return g.compile(checkpointer=checkpointer if checkpointer is not None else make_checkpointer())
+    return g.compile(
+        checkpointer=checkpointer if checkpointer is not None else memory_checkpointer()
+    )

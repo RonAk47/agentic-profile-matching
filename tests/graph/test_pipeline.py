@@ -2,11 +2,11 @@
 
 import pytest
 
+from matcher.checkpoints import memory_checkpointer
 from matcher.matching_agent import (
     FEEDBACK_PROMPT,
     build_graph,
     heuristic_intent,
-    make_checkpointer,
     quick_intent,
 )
 from matcher.schemas import (
@@ -154,7 +154,7 @@ def test_empty_profile_set_reports_no_matches(settings, llms, profiles):
 
 def test_checkpointer_round_trips_schema_objects(make_session, llms):
     # A second graph sharing the saver must read back typed objects, not dicts.
-    saver = make_checkpointer()
+    saver = memory_checkpointer()
     llms.intents = [Intent.NEW_SEARCH]
     s = make_session(checkpointer=saver)
     s.send(BACKEND_JD)

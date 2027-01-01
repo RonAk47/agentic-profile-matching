@@ -11,6 +11,7 @@ data/resumes/*
 data/profiles.json
 data/chroma/
 data/llm_cache.sqlite
+data/checkpoints.sqlite*
 reports/
 
 # --- Python ---

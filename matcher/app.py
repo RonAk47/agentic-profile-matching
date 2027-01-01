@@ -11,6 +11,12 @@ import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
 
+from matcher.checkpoints import (
+    delete_conversation,
+    open_checkpointer,
+    parse_thread_id,
+    purge_expired,
+)
 from matcher.config import get_settings
 from matcher.llm import LLMConfigError
 from matcher.logging_setup import configure_logging
@@ -89,7 +95,13 @@ def load_engine():
     if not profiles:
         return None
     index = ResumeIndex(settings)
-    return build_graph(profiles=profiles, index=index, settings=settings, files=McpClient(settings))
+    return build_graph(
+        profiles=profiles,
+        index=index,
+        settings=settings,
+        files=McpClient(settings),
+        checkpointer=open_checkpointer(settings),
+    )
 
 
 def render_candidate(score, rec: Recommendation | None, analysis: DeepAnalysis | None) -> None:
@@ -181,6 +193,24 @@ def run_turn(graph, config: dict, text: str) -> None:
     st.session_state.traces.append(trace)
 
 
+def ensure_thread(graph) -> str:
+    # The id lives in the URL, so a page reload or app restart reopens the same conversation.
+    if "thread_id" not in st.session_state:
+        known = parse_thread_id(st.query_params.get("thread"))
+        if known is None:
+            purge_expired(graph.checkpointer, get_settings().checkpoint_retention_days)
+        st.session_state.thread_id = known or str(uuid.uuid4())
+        st.session_state.traces = []
+    st.query_params["thread"] = st.session_state.thread_id
+    return st.session_state.thread_id
+
+
+def reset_session() -> None:
+    st.session_state.clear()
+    st.query_params.clear()
+    st.rerun()
+
+
 def main() -> None:
     st.set_page_config(page_title="Profile Matcher", page_icon="🧭", layout="wide")
     st.title("Agentic Profile Matcher")
@@ -190,17 +220,24 @@ def main() -> None:
         st.error("No candidate profiles found. Run `python scripts/ingest.py` first.")
         st.stop()
 
-    if "thread_id" not in st.session_state:
-        st.session_state.thread_id = str(uuid.uuid4())
-        st.session_state.traces = []
-    config = {"configurable": {"thread_id": st.session_state.thread_id}}
+    thread_id = ensure_thread(graph)
+    config = {"configurable": {"thread_id": thread_id}}
 
     settings = get_settings()
     with st.sidebar:
         st.header("Session")
         if st.button("New session", width="stretch"):
-            st.session_state.clear()
-            st.rerun()
+            reset_session()
+        if st.button(
+            "Delete this conversation",
+            width="stretch",
+            help="Permanently removes the saved messages and results of this conversation.",
+        ):
+            delete_conversation(graph.checkpointer, thread_id)
+            reset_session()
+        st.caption(
+            "The page link reopens this conversation, so share it only with people who may see it."
+        )
         jds = sorted(settings.jds_dir.glob("*.md"))
         choice = st.selectbox("Sample job description", ["-"] + [p.name for p in jds])
         send_sample = st.button("Screen candidates for this JD", disabled=choice == "-")
