@@ -34,6 +34,10 @@ class SandboxError(ValueError):
     pass
 
 
+class NotFoundError(SandboxError):
+    """The request was valid but names a file that does not exist."""
+
+
 class FileSandbox:
     """Read resumes and write reports under `settings.data_dir`, and nowhere else."""
 
@@ -104,7 +108,7 @@ class FileSandbox:
             raise SandboxError("candidate_id must match ^[a-z0-9_]{1,64}$")
         path = self._resume_files().get(candidate_id)
         if path is None:
-            raise SandboxError(f"no resume for candidate_id {candidate_id}")
+            raise NotFoundError(f"no resume for candidate_id {candidate_id}")
         return self._load_path(path)
 
     def _load_path(self, path: Path) -> ExtractedDocument:
