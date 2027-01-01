@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
-from typing import Any
+from typing import Any, NamedTuple
 
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
@@ -22,8 +22,9 @@ from matcher.llm import LLMConfigError
 from matcher.llm_monitor import STATS
 from matcher.logging_setup import configure_logging
 from matcher.matching_agent import build_graph
-from matcher.mcp_client import McpClient
+from matcher.mcp_client import McpClient, McpClientError
 from matcher.profiles import load_profiles
+from matcher.refresh import ProfileStore, RefreshError, ResumeRefresher, ResumeWatcher
 from matcher.schemas import DeepAnalysis, MatchReport, RankChange, Recommendation
 from matcher.tools.rag import ResumeIndex
 
@@ -103,6 +104,11 @@ def provider_rows(snapshot: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+class Engine(NamedTuple):
+    graph: Any
+    refresher: ResumeRefresher
+
+
 @st.cache_resource(show_spinner="Loading resumes and index…")
 def load_engine():
     settings = get_settings()
@@ -110,13 +116,34 @@ def load_engine():
     profiles = load_profiles(settings.profiles_path)
     if not profiles:
         return None
+    store = ProfileStore(profiles)
     index = ResumeIndex(settings)
-    return build_graph(
-        profiles=profiles,
+    files = McpClient(settings)
+    refresher = ResumeRefresher(settings, files, index, store)
+    if settings.auto_refresh:
+        # Its own connection, so a long wait never holds up the agent's calls.
+        ResumeWatcher(McpClient(settings), refresher).start()
+    graph = build_graph(
+        profiles=store,
         index=index,
         settings=settings,
-        files=McpClient(settings),
+        files=files,
         checkpointer=open_checkpointer(settings),
+    )
+    return Engine(graph, refresher)
+
+
+def refresh_resumes(refresher: ResumeRefresher) -> None:
+    try:
+        with st.spinner("Checking the resume folder…"):
+            result = refresher.refresh()
+    except (McpClientError, RefreshError) as exc:
+        log.warning("event=manual_refresh_failed error=%s", type(exc).__name__)
+        st.error("Could not refresh the resumes. The current candidates are unchanged.")
+        return
+    st.success(
+        f"{result.total} candidates: {result.added} new, {result.changed} updated, "
+        f"{result.removed} removed, {result.failed} unreadable."
     )
 
 
@@ -231,11 +258,12 @@ def main() -> None:
     st.set_page_config(page_title="Profile Matcher", page_icon="🧭", layout="wide")
     st.title("Agentic Profile Matcher")
 
-    graph = load_engine()
-    if graph is None:
+    engine = load_engine()
+    if engine is None:
         st.error("No candidate profiles found. Run `python scripts/ingest.py` first.")
         st.stop()
 
+    graph = engine.graph
     thread_id = ensure_thread(graph)
     config = {"configurable": {"thread_id": thread_id}}
 
@@ -257,6 +285,8 @@ def main() -> None:
         jds = sorted(settings.jds_dir.glob("*.md"))
         choice = st.selectbox("Sample job description", ["-"] + [p.name for p in jds])
         send_sample = st.button("Screen candidates for this JD", disabled=choice == "-")
+        if st.button("Check for new resumes", width="stretch"):
+            refresh_resumes(engine.refresher)
         st.divider()
         st.caption(
             "Try: *make AWS a must-have*, *compare the top 3*, "

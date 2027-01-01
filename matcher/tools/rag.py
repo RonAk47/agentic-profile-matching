@@ -15,7 +15,8 @@ from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from langchain_core.tools import BaseTool, ToolException, tool
 
 from matcher.config import Settings, get_settings
-from matcher.profiles import profile_text, text_hash
+from matcher.loaders import text_hash
+from matcher.profiles import profile_text
 from matcher.schemas import CandidateMatch, CandidateProfile, canonical_skill
 
 log = logging.getLogger(__name__)

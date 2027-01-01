@@ -5,7 +5,6 @@ Bump EXTRACTOR_VERSION when parsing changes so cached profiles get rebuilt.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import os
@@ -19,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
-from matcher.loaders import ExtractedDocument
+from matcher.loaders import ExtractedDocument, text_hash
 from matcher.schemas import SKILL_ALIASES, CandidateProfile, Seniority, canonical_skill
 
 if TYPE_CHECKING:
@@ -297,10 +296,6 @@ def profile_text(p: CandidateProfile) -> str:
         f"{p.headline}. {level} with {p.total_years_experience:g} years of experience. "
         f"Skills: {', '.join(p.skills)}. {p.summary}"
     ).strip()
-
-
-def text_hash(text: str) -> str:
-    return hashlib.sha256(text.encode()).hexdigest()
 
 
 @dataclass(frozen=True)

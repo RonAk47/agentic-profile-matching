@@ -9,7 +9,7 @@ from typing import Any
 import anyio
 from anyio import to_thread
 
-from matcher.loaders import ExtractedDocument
+from matcher.loaders import ExtractedDocument, text_hash
 from matcher.mcp_runtime import describe_error
 from matcher.tools.fs_tools import FileSandbox, SandboxError
 
@@ -57,6 +57,7 @@ async def process_batch(
             "candidate_id": cid,
             "status": "ok",
             "chars": len(outcome.text),
+            "text_sha": text_hash(outcome.text),
             "quality": outcome.quality,
             "warnings": list(outcome.warnings),
         }

@@ -71,6 +71,9 @@ class Settings(StorageSettings):
     mcp_startup_timeout_seconds: float = Field(20.0, gt=0, le=120)
     mcp_call_timeout_seconds: float = Field(60.0, gt=0, le=900)
 
+    # Watch the resume folder while the app runs, and index new files as they arrive.
+    auto_refresh: bool = True
+
     checkpoint_retention_days: int = Field(30, ge=1, le=3650)
 
     max_jd_chars: int = Field(20_000, ge=500)

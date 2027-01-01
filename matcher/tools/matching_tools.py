@@ -7,7 +7,7 @@ wrapper for the chat agent. LLMs are injectable so tests never touch the network
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from langchain_core.runnables import Runnable
@@ -39,7 +39,7 @@ class MatchContext:
 
     requirements: Requirements | None = None
     shortlist: list[CandidateScore] = field(default_factory=list)
-    profiles: dict[str, CandidateProfile] = field(default_factory=dict)
+    profiles: Mapping[str, CandidateProfile] = field(default_factory=dict)
     analyses: dict[str, DeepAnalysis] = field(default_factory=dict)
     recommendations: dict[str, Recommendation] = field(default_factory=dict)
 
@@ -94,9 +94,9 @@ def compare_candidates(ctx: MatchContext, candidate_ids: list[str], llm: Runnabl
     table = score_table(ctx, scores)
 
     candidates = [
-        prompts.describe_candidate(ctx.profiles[s.candidate_id], ctx.analyses.get(s.candidate_id))
+        prompts.describe_candidate(profile, ctx.analyses.get(s.candidate_id))
         for s in scores
-        if s.candidate_id in ctx.profiles
+        if (profile := ctx.profiles.get(s.candidate_id))
     ]
     try:
         narrative = llm.invoke(prompts.compare_messages(ctx.requirements, table, candidates))

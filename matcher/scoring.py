@@ -6,7 +6,7 @@ so the same inputs always rank the same way (D1).
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 from matcher.config import Settings
 from matcher.schemas import (
@@ -120,7 +120,7 @@ def rank_scores(scores: Iterable[CandidateScore]) -> list[CandidateScore]:
 
 
 def screen(
-    profiles: dict[str, CandidateProfile],
+    profiles: Mapping[str, CandidateProfile],
     req: Requirements,
     similarities: dict[str, float],
     settings: Settings,

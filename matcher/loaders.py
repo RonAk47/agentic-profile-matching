@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 import string
@@ -137,6 +138,18 @@ def wrap_untrusted(kind: str, doc_id: str, text: str) -> str:
         raise ValueError(f"invalid document id {doc_id!r}")
     safe = re.sub(rf"<(\s*/?\s*{kind})", r"&lt;\1", text, flags=re.IGNORECASE)
     return f'<{kind} id="{doc_id}">\n{safe}\n</{kind}>'
+
+
+def unwrap_untrusted(kind: str, wrapped: str) -> str:
+    """Undo wrap_untrusted, also dropping any header line before the opening tag."""
+    match = re.search(rf'<{kind} id="[a-z0-9_]{{1,64}}">\n(.*)\n</{kind}>\Z', wrapped, re.DOTALL)
+    if match is None:
+        raise ValueError(f"not a wrapped {kind}")
+    return re.sub(rf"&lt;(\s*/?\s*{kind})", r"<\1", match[1], flags=re.IGNORECASE)
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def _read_pdf(path: Path, settings: StorageSettings, warnings: list[str]) -> str:

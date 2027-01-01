@@ -14,7 +14,7 @@ from __future__ import annotations
 import functools
 import logging
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import (
@@ -238,7 +238,7 @@ def _file_tools(files: McpClient | None) -> list[BaseTool]:
 
 def build_graph(
     *,
-    profiles: dict[str, CandidateProfile],
+    profiles: Mapping[str, CandidateProfile],
     index: ResumeIndex,
     settings: Settings | None = None,
     chat: Runnable | None = None,
@@ -364,9 +364,7 @@ def build_graph(
     def fan_out(state: MatchState):
         req = state["requirements"]
         batch = [
-            profiles[s.candidate_id]
-            for s in state.get("shortlist", [])
-            if s.candidate_id in profiles
+            profile for s in state.get("shortlist", []) if (profile := profiles.get(s.candidate_id))
         ]
         size = settings.analysis_batch_size
         tasks = [

@@ -18,7 +18,7 @@ def page():
 def graph(make_session, settings, monkeypatch):
     saver = open_checkpointer(settings)
     graph = make_session(checkpointer=saver).graph
-    monkeypatch.setattr(app, "load_engine", lambda: graph)
+    monkeypatch.setattr(app, "load_engine", lambda: app.Engine(graph, None))
     monkeypatch.setattr(app, "get_settings", lambda: settings)
     yield graph
     saver.conn.close()
