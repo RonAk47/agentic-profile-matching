@@ -8,7 +8,7 @@ borderline or no-hire for each candidate. You can then refine the search in plai
 Files and candidate data are reached through two MCP servers, not through code inside the agent.
 
 More detail: [state diagram](docs/state_machine.md), [MCP servers](docs/mcp.md),
-[ranking evaluation](docs/evaluation.md), [security](docs/security.md).
+[ranking evaluation](docs/evaluation.md), [security](docs/security.md), [demo script](docs/demo.md).
 
 ## Features
 
