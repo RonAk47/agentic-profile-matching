@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import anyio
 import pytest
@@ -65,6 +66,31 @@ def test_unexpected_failure_is_contained_and_not_leaked(settings, monkeypatch):
     assert body["results"][0]["status"] == "ok"
     assert body["results"][1]["error_code"] == "internal"
     assert "secret" not in result.content[0].text
+
+
+def test_failure_after_loading_is_contained(settings, monkeypatch):
+    original = FileSandbox.render
+
+    def render(self, doc):
+        if "bob writes" in doc.text:
+            raise ValueError("cannot render")
+        return original(self, doc)
+
+    monkeypatch.setattr(FileSandbox, "render", render)
+    body = parsed(batch(settings, ["alice", "bob"], include_text=True))
+    assert [r["status"] for r in body["results"]] == ["ok", "error"]
+
+
+def test_text_that_cannot_be_encoded_is_contained(settings, monkeypatch):
+    original = FileSandbox._load_path
+
+    def load(self, path):
+        doc = original(self, path)
+        return replace(doc, text="\ud800") if path.stem == "bob" else doc
+
+    monkeypatch.setattr(FileSandbox, "_load_path", load)
+    body = parsed(batch(settings, ["alice", "bob"]))
+    assert [r["status"] for r in body["results"]] == ["ok", "error"]
 
 
 def test_text_matches_read_resume_and_stays_within_the_limit(settings):

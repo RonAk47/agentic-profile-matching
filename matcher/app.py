@@ -23,7 +23,7 @@ from matcher.drift import check_at_startup
 from matcher.llm import LLMConfigError
 from matcher.llm_monitor import STATS
 from matcher.logging_setup import configure_logging
-from matcher.matching_agent import build_graph
+from matcher.matching_agent import build_graph, is_paused
 from matcher.mcp_client import CANDIDATE_DB_SERVER, McpClient, McpClientError
 from matcher.profiles import load_profiles
 from matcher.refresh import ProfileStore, RefreshError, ResumeRefresher, ResumeWatcher
@@ -124,9 +124,6 @@ def load_engine():
     write_candidate_db(settings.candidate_db_path, profiles)
     files = McpClient(settings)
     refresher = ResumeRefresher(settings, files, index, store)
-    if settings.auto_refresh:
-        # Its own connection, so a long wait never holds up the agent's calls.
-        ResumeWatcher(McpClient(settings), refresher).start()
     graph = build_graph(
         profiles=store,
         index=index,
@@ -135,6 +132,10 @@ def load_engine():
         database=McpClient(settings, CANDIDATE_DB_SERVER),
         checkpointer=open_checkpointer(settings),
     )
+    # Started last: Streamlit retries a failed load, and each try would leave a thread behind.
+    if settings.auto_refresh:
+        # Its own connection, so a long wait never holds up the agent's calls.
+        ResumeWatcher(McpClient(settings), refresher).start()
     return Engine(graph, refresher)
 
 
@@ -203,7 +204,7 @@ def render_report(values: dict) -> None:
 
 
 def run_turn(graph, config: dict, text: str) -> None:
-    paused = bool(graph.get_state(config).next)
+    paused = is_paused(graph, config)
     trace: list[str] = []
     with st.status("Working…", expanded=True) as status:
         started = last = time.perf_counter()

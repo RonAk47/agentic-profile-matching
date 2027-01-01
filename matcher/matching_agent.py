@@ -238,6 +238,11 @@ def _mcp_tools(client: McpClient | None, names: Sequence[str]) -> list[BaseTool]
         return []
 
 
+def is_paused(graph: Any, config: dict) -> bool:
+    # Not `.next`: that is also set after a crash, and a resume would then lose the message.
+    return bool(graph.get_state(config).interrupts)
+
+
 def build_graph(
     *,
     profiles: Mapping[str, CandidateProfile],

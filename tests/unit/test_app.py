@@ -1,6 +1,8 @@
+import pytest
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 
+from matcher import app
 from matcher.app import MAX_ECHO_CHARS, graph_input, movement_label, short_echo, shortlist_rows
 from matcher.schemas import (
     CandidateScore,
@@ -10,7 +12,7 @@ from matcher.schemas import (
     Recommendation,
     ScoreBreakdown,
 )
-from tests.fakes import BACKEND_REQ
+from tests.fakes import BACKEND_REQ, FakeIndex, make_profiles
 
 
 def _score(cid: str, rank: int, total: float) -> CandidateScore:
@@ -22,6 +24,23 @@ def test_graph_input_resumes_only_when_paused():
     assert isinstance(graph_input(True, "done"), Command)
     payload = graph_input(False, "find python devs")
     assert isinstance(payload["messages"][0], HumanMessage)
+
+
+def test_failed_startup_leaves_no_watcher_running(monkeypatch, make_settings):
+    started = []
+
+    def fail(settings):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(app, "get_settings", lambda: make_settings(auto_refresh=True))
+    monkeypatch.setattr(app, "load_profiles", lambda path: make_profiles())
+    monkeypatch.setattr(app, "check_at_startup", lambda settings: None)
+    monkeypatch.setattr(app, "ResumeIndex", lambda settings: FakeIndex(make_profiles()))
+    monkeypatch.setattr(app.ResumeWatcher, "start", lambda self: started.append(self))
+    monkeypatch.setattr(app, "open_checkpointer", fail)
+    with pytest.raises(OSError, match="disk full"):
+        app.load_engine.__wrapped__()
+    assert started == []
 
 
 def test_movement_labels():

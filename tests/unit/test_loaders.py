@@ -94,6 +94,12 @@ def test_normalize_strips_invisible_and_control_chars() -> None:
     assert normalize_text(raw) == "Python and Go\n\nNext line"
 
 
+def test_normalize_replaces_lone_surrogates() -> None:
+    text = normalize_text("Py\ud800thon \udfff")
+    assert text == "Py\ufffdthon \ufffd"
+    text.encode()
+
+
 def test_normalize_applies_nfkc() -> None:
     assert normalize_text("\ufb01le \uff30\uff59\uff54\uff48\uff4f\uff4e") == "file Python"
 

@@ -8,6 +8,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableLambda
 from langgraph.types import Command
 
+from matcher.matching_agent import is_paused
 from matcher.schemas import (
     CandidateMatch,
     CandidateProfile,
@@ -178,7 +179,7 @@ class Session:
         self.config = {"configurable": {"thread_id": uuid.uuid4().hex}}
 
     def send(self, text: str) -> dict:
-        if self.graph.get_state(self.config).next:
+        if self.paused:
             return self.graph.invoke(Command(resume=text), self.config)
         return self.graph.invoke({"messages": [HumanMessage(text)]}, self.config)
 
@@ -188,7 +189,7 @@ class Session:
 
     @property
     def paused(self) -> bool:
-        return bool(self.graph.get_state(self.config).next)
+        return is_paused(self.graph, self.config)
 
     def last_ai(self) -> str:
         return next(m.text for m in reversed(self.state["messages"]) if m.type == "ai")

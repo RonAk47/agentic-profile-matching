@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 import anyio
 from anyio import to_thread
@@ -18,6 +18,12 @@ log = logging.getLogger(__name__)
 Progress = Callable[[int, int], Awaitable[None]]
 
 
+class _Extracted(NamedTuple):
+    doc: ExtractedDocument
+    text_sha: str
+    rendered: str | None
+
+
 async def process_batch(
     sandbox: FileSandbox, candidate_ids: list[str], include_text: bool, on_progress: Progress
 ) -> dict[str, Any]:
@@ -28,11 +34,15 @@ async def process_batch(
 
     files = await to_thread.run_sync(sandbox.resume_files)
     limiter = anyio.CapacityLimiter(settings.batch_concurrency)
-    outcomes: dict[str, ExtractedDocument | Exception] = {}
+    outcomes: dict[str, _Extracted | Exception] = {}
+
+    def extract(cid: str) -> _Extracted:
+        doc = sandbox.load(cid, files)
+        return _Extracted(doc, text_hash(doc.text), sandbox.render(doc) if include_text else None)
 
     async def process(cid: str) -> None:
         try:
-            outcomes[cid] = await to_thread.run_sync(sandbox.load, cid, files, limiter=limiter)
+            outcomes[cid] = await to_thread.run_sync(extract, cid, limiter=limiter)
         except Exception as exc:  # one bad file must not fail the batch
             outcomes[cid] = exc
         await on_progress(len(outcomes), len(ids))
@@ -56,16 +66,15 @@ async def process_batch(
         item: dict[str, Any] = {
             "candidate_id": cid,
             "status": "ok",
-            "chars": len(outcome.text),
-            "text_sha": text_hash(outcome.text),
-            "quality": outcome.quality,
-            "warnings": list(outcome.warnings),
+            "chars": len(outcome.doc.text),
+            "text_sha": outcome.text_sha,
+            "quality": outcome.doc.quality,
+            "warnings": list(outcome.doc.warnings),
         }
-        if include_text:
-            text = sandbox.render(outcome)
-            if len(text) <= budget:
-                budget -= len(text)
-                item["text"] = text
+        if outcome.rendered is not None:
+            if len(outcome.rendered) <= budget:
+                budget -= len(outcome.rendered)
+                item["text"] = outcome.rendered
             else:
                 item["text_omitted"] = True
         results.append(item)

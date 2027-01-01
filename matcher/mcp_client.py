@@ -28,6 +28,7 @@ CANDIDATE_DB_SERVER = "matcher.candidate_db_mcp_server"
 REQUEST_TIMEOUT = 408  # the SDK's code for a request that got no reply in time
 DISCOVERY_TIMEOUT = 5.0
 SHUTDOWN_TIMEOUT = 10.0
+PING_TIMEOUT = 2.0
 BACKSTOP = 5.0  # extra wait in case the SDK's own timeout does not fire
 
 
@@ -184,9 +185,11 @@ class McpClient:
             return future.result(timeout)
         except TimeoutError as exc:
             future.cancel()
+            self._drop_if_hung(connection, session, loop)
             raise McpUnavailableError("the MCP server took too long to reply") from exc
         except McpError as exc:
             if exc.error.code == REQUEST_TIMEOUT:
+                self._drop_if_hung(connection, session, loop)
                 raise McpUnavailableError("the MCP server took too long to reply") from exc
             if exc.error.code == types.CONNECTION_CLOSED:
                 self._disconnect(connection)
@@ -197,6 +200,18 @@ class McpClient:
         except (anyio.ClosedResourceError, anyio.BrokenResourceError) as exc:
             self._disconnect(connection)
             raise McpUnavailableError("the MCP server stopped") from exc
+
+    def _drop_if_hung(
+        self, connection: _Connection, session: ClientSession, loop: asyncio.AbstractEventLoop
+    ) -> None:
+        # A slow call leaves the server able to answer a ping; a hung server needs replacing.
+        ping = asyncio.run_coroutine_threadsafe(session.send_ping(), loop)
+        try:
+            ping.result(PING_TIMEOUT)
+        except Exception:
+            ping.cancel()
+            log.warning("event=mcp_server_hung action=disconnect")
+            self._disconnect(connection)
 
     def _connect(self) -> tuple[_Connection, ClientSession, asyncio.AbstractEventLoop]:
         with self._lock:

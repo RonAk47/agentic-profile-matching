@@ -27,7 +27,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from matcher.matching_agent import TOOL_CALL_LOG
+from matcher.matching_agent import TOOL_CALL_LOG, is_paused
 from matcher.schemas import Intent
 
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "tests" / "scenarios"
@@ -157,13 +157,14 @@ def run_scenario(graph, scenario: Scenario, jds_dir: Path) -> list[str]:
     for n, turn in enumerate(scenario.turns, 1):
         text = turn_text(turn, jds_dir)
         before = graph.get_state(config).values
-        paused = bool(graph.get_state(config).next)
+        paused = is_paused(graph, config)
         payload = Command(resume=text) if paused else {"messages": [HumanMessage(text)]}
         with recorded_tool_calls() as called:
             graph.invoke(payload, config)
         snap = graph.get_state(config)
         failures += [
-            f"turn {n}: {p}" for p in check(turn.expect, before, snap.values, bool(snap.next))
+            f"turn {n}: {p}"
+            for p in check(turn.expect, before, snap.values, is_paused(graph, config))
         ]
         wanted = turn.expect.tools_any
         if wanted and not set(wanted) & set(called):

@@ -16,7 +16,7 @@ from matcher.checkpoints import (
     purge_expired,
 )
 from matcher.config import PROJECT_ROOT
-from matcher.schemas import Intent, MatchReport
+from matcher.schemas import DeepAnalysisBatch, Intent, MatchReport
 from tests.fakes import BACKEND_JD
 
 FIRST_PROCESS = """
@@ -66,6 +66,30 @@ def test_conversation_continues_after_process_restart(settings, make_session, ll
     messages = session.state["messages"]
     assert messages[0].text == BACKEND_JD
     assert len(messages) > before
+    assert isinstance(session.state["report"], MatchReport)
+
+
+def test_message_after_a_crashed_turn_is_not_lost(make_session, llms, saver):
+    class Killed(BaseException):
+        pass
+
+    def crash(messages):
+        raise Killed
+
+    session = make_session(checkpointer=saver)
+    working = llms.handlers[DeepAnalysisBatch]
+    llms.handlers[DeepAnalysisBatch] = crash
+    llms.intents = [Intent.NEW_SEARCH, Intent.NEW_SEARCH]
+    with pytest.raises(Killed):
+        session.send(BACKEND_JD)
+    assert session.graph.get_state(session.config).next
+    assert not session.paused
+
+    llms.handlers[DeepAnalysisBatch] = working
+    session.send("Second try. " + BACKEND_JD)
+    texts = [m.text for m in session.state["messages"] if m.type == "human"]
+    assert texts == [BACKEND_JD, "Second try. " + BACKEND_JD]
+    assert session.paused
     assert isinstance(session.state["report"], MatchReport)
 
 

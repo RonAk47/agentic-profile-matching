@@ -45,6 +45,8 @@ are not logged.
 - There is no confirmation step before `write_report`, so a fooled model could overwrite an earlier report.
 - MCP runs over stdio, so the server has the same rights as the user who starts it. It has no login and
   must not be exposed on a network as it is.
+- Files have a size limit but no time limit. A PDF built to parse slowly can keep a worker busy after the
+  client has given up, so only accept files from people you trust or scan them first.
 - There is no limit on the length of one incoming JSON-RPC line.
 - The Streamlit app has no login. Anyone with a conversation link can open that conversation, so put it
   behind an authenticating proxy before sharing it.

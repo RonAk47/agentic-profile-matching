@@ -93,6 +93,22 @@ def test_discovery_replaces_a_hung_server(client, monkeypatch):
     assert pid not in server_pids()
 
 
+@pytest.mark.parametrize(
+    "send",
+    [lambda c: c.call_tool("list_resumes"), lambda c: c.read_resource("resumes://index")],
+    ids=["tool", "resource"],
+)
+def test_call_to_a_hung_server_fails_and_the_next_one_works(settings, send):
+    with McpClient(settings.model_copy(update={"mcp_call_timeout_seconds": 1.0})) as client:
+        client.tools(M1_TOOLS)
+        [pid] = server_pids()
+        os.kill(pid, signal.SIGSTOP)
+        with pytest.raises(McpUnavailableError, match="too long"):
+            send(client)
+        assert "asha" in send(client)
+        assert pid not in server_pids()
+
+
 def test_slow_call_times_out_and_the_session_survives(settings):
     # model_copy skips the check that the timeout is above the longest watch.
     with McpClient(settings.model_copy(update={"mcp_call_timeout_seconds": 1.0})) as client:

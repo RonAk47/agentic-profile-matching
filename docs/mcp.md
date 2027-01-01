@@ -130,5 +130,6 @@ The last line opens the official MCP Inspector, which needs Node.js. Limits and 
 
 - stdio only, so the servers run on the same machine as the app. Serving over HTTP would need login first.
 - JSON-RPC batch arrays are refused. The current MCP version dropped them.
-- A call that times out in the client may still finish on the server.
+- A call that times out in the client may still finish on the server. The client then sends a
+  ping, and replaces the server if that gets no answer.
 - After a server restart old cursors are unknown, so the watcher does a full comparison instead.
