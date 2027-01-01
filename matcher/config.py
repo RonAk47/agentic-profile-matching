@@ -13,9 +13,7 @@ KNOWN_PROVIDERS = ("gemini", "groq", "openrouter")
 
 
 class StorageSettings(BaseSettings):
-    """File access and limits only. The MCP server loads this instead of `Settings`, so LLM keys
-    never become part of its configuration."""
-
+    # Used by the MCP server on its own, so it never loads the LLM keys.
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
@@ -52,8 +50,6 @@ class StorageSettings(BaseSettings):
 
 
 class Settings(StorageSettings):
-    """Full application settings: storage plus LLM providers and scoring."""
-
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None

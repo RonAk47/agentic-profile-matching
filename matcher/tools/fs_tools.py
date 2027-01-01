@@ -35,7 +35,7 @@ class SandboxError(ValueError):
 
 
 class NotFoundError(SandboxError):
-    """The request was valid but names a file that does not exist."""
+    pass
 
 
 class FileSandbox:
@@ -110,10 +110,7 @@ class FileSandbox:
         return resumes
 
     def load(self, candidate_id: str, files: dict[str, Path] | None = None) -> ExtractedDocument:
-        """Extracted, redacted text for one candidate (cached).
-
-        Pass `files` from `resume_files()` to avoid rescanning the folder for every id.
-        """
+        """Extracted, redacted text for one candidate (cached)."""
         if not isinstance(candidate_id, str) or not _CANDIDATE_ID.fullmatch(candidate_id):
             raise SandboxError("candidate_id must match ^[a-z0-9_]{1,64}$")
         path = (self.resume_files() if files is None else files).get(candidate_id)
@@ -205,11 +202,10 @@ class FileSandbox:
         return rel
 
     def read_report(self, filename: str) -> str:
-        """Text of a report written by `write_report`."""
         if not isinstance(filename, str) or not _REPORT_NAME.fullmatch(filename):
             raise SandboxError("filename must match ^[A-Za-z0-9_-]{1,64}\\.(md|json)$")
         path = self.resolve(Path("reports") / filename)
-        # A symlink from reports/ to a resume would serve it without contact redaction.
+        # A symlink to a resume would bypass contact redaction.
         if path != self.resolve("reports") / filename or not path.is_file():
             raise NotFoundError(f"no report named {filename}")
         with path.open("rb") as fh:

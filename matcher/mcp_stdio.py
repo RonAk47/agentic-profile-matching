@@ -1,8 +1,4 @@
-"""stdio transport that answers malformed input as JSON-RPC 2.0 requires.
-
-The SDK drops lines it cannot parse without sending an error response, which leaves a client
-waiting for its timeout. This module checks each line first and hands the SDK only valid ones.
-"""
+"""stdio transport that replies to malformed input; the SDK silently drops it."""
 
 from __future__ import annotations
 
@@ -24,8 +20,6 @@ log = logging.getLogger(__name__)
 
 
 class RejectedLineError(Exception):
-    """A line that must not reach the SDK. `reply` is False where JSON-RPC forbids an answer."""
-
     def __init__(self, code: int, message: str, request_id: str | int | None, reply: bool = True):
         super().__init__(message)
         self.code = code
@@ -33,7 +27,7 @@ class RejectedLineError(Exception):
         self.reply = reply
 
     def response(self) -> str:
-        # Built by hand: the SDK's error model cannot hold the null id that JSON-RPC asks for.
+        # Built by hand because the SDK's error model does not allow a null id.
         error = {"code": self.code, "message": str(self)}
         return json.dumps({"jsonrpc": "2.0", "id": self.request_id, "error": error})
 
@@ -43,7 +37,6 @@ def _reject_constant(_: str) -> NoReturn:
 
 
 def check_line(line: str, methods: Collection[str]) -> None:
-    """Raise RejectedLineError unless `line` is a message the SDK will handle."""
     try:
         message: Any = json.loads(line, parse_constant=_reject_constant)
     except ValueError, RecursionError:
@@ -57,7 +50,7 @@ def check_line(line: str, methods: Collection[str]) -> None:
     id_ok = isinstance(raw_id, str | int) and not isinstance(raw_id, bool)
     request_id = raw_id if id_ok else None
     is_response = "method" not in message and ("result" in message or "error" in message)
-    # Responses and notifications must never be answered, even when they are malformed.
+    # JSON-RPC forbids replying to responses and notifications.
     reply = not is_response and ("id" in message or "method" not in message)
 
     def reject(code: int, text: str) -> NoReturn:
@@ -81,8 +74,7 @@ def check_line(line: str, methods: Collection[str]) -> None:
 
 
 class _LineWriter:
-    """stdout shared by the SDK and our error replies, one whole write at a time."""
-
+    # The SDK and our error replies share stdout, so writes need a lock.
     def __init__(self, stream: io.TextIOWrapper) -> None:
         self._file = anyio.wrap_file(stream)
         self._lock = anyio.Lock()
@@ -105,7 +97,7 @@ async def _valid_lines(
         try:
             check_line(line, methods)
         except RejectedLineError as exc:
-            # Never log the line: it may hold resume text.
+            # The line may hold resume text, so don't log it.
             log.warning("event=mcp_rejected_line code=%d replied=%s", exc.code, exc.reply)
             if exc.reply:
                 await out.write(exc.response() + "\n")
@@ -115,13 +107,11 @@ async def _valid_lines(
 
 
 async def serve_stdio(server: McpServer) -> None:
-    """Serve until the client closes stdin."""
     lowlevel = server._mcp_server
     source = anyio.wrap_file(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace"))
     out = _LineWriter(io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8"))
     lines = _valid_lines(source, out, server.methods)
-    # A stray print() in any dependency would corrupt the protocol stream; send it to stderr.
+    # A stray print() would corrupt the protocol stream.
     with redirect_stdout(sys.stderr):
-        # The SDK only iterates over stdin and only calls write and flush on stdout.
         async with stdio_server(stdin=lines, stdout=out) as (read, write):
             await lowlevel.run(read, write, lowlevel.create_initialization_options())

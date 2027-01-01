@@ -1,8 +1,4 @@
-"""Shared base for this project's MCP servers: error handling and request logging.
-
-FastMCP 1.x has no middleware and no public access to the protocol server it wraps, so this
-module and `mcp_stdio` use its private `_mcp_server` and managers. Nothing else should.
-"""
+"""Shared base for our MCP servers: error handling and request logging."""
 
 from __future__ import annotations
 
@@ -27,15 +23,13 @@ Handler = Callable[[Any], Awaitable[types.ServerResult]]
 
 
 class ErrorCode(StrEnum):
-    """Machine-readable reason, so clients never have to parse message text."""
-
     INVALID_INPUT = "invalid_input"
     NOT_FOUND = "not_found"
     UNREADABLE_DOCUMENT = "unreadable_document"
     INTERNAL = "internal"
 
 
-RESOURCE_NOT_FOUND = -32002  # defined by the MCP specification; the SDK has no constant for it
+RESOURCE_NOT_FOUND = -32002  # from the MCP spec, missing in the SDK
 _JSONRPC_CODES = {
     ErrorCode.INVALID_INPUT: types.INVALID_PARAMS,
     ErrorCode.NOT_FOUND: RESOURCE_NOT_FOUND,
@@ -51,11 +45,7 @@ def protocol_error(code: ErrorCode, message: str) -> McpError:
 
 
 def describe_error(exc: BaseException) -> tuple[ErrorCode, str]:
-    """Code and client-safe message for a failure.
-
-    The SDK wraps our exceptions, so look through the chain for one we know. Anything else may
-    carry absolute paths or document text in its message: log its type and say nothing more.
-    """
+    # The SDK wraps our exceptions, so walk the chain to find the real one.
     current: BaseException | None = exc
     root = exc
     while current is not None:
@@ -67,24 +57,24 @@ def describe_error(exc: BaseException) -> tuple[ErrorCode, str]:
         if isinstance(current, LoaderError):
             return ErrorCode.UNREADABLE_DOCUMENT, str(current)
         if isinstance(current, ValidationError):
-            # Field and rule only: the rejected value may be private.
+            # Leave out the rejected value, it may be private.
             problems = current.errors(include_input=False, include_url=False, include_context=False)
             return ErrorCode.INVALID_INPUT, "; ".join(
                 f"{'.'.join(map(str, p['loc'])) or 'arguments'}: {p['msg']}" for p in problems
             )
         current = current.__cause__ or current.__context__
+    # Unknown errors can contain paths or resume text, so only the type is logged.
     log.error("event=mcp_internal_error type=%s", type(root).__name__)
     return ErrorCode.INTERNAL, "internal error; see the server log"
 
 
 class McpServer(FastMCP):
-    """FastMCP with logged requests and a consistent error contract."""
-
+    # FastMCP 1.x has no middleware, so this relies on a few private attributes.
     def __init__(self, name: str, instructions: str) -> None:
         super().__init__(name, instructions=instructions)
         self._mcp_server.version = version("agentic-profile-matching")
         handlers = self._mcp_server.request_handlers
-        # The SDK session answers `initialize` itself, so it has no handler here.
+        # The SDK handles `initialize` itself.
         self.methods = frozenset(
             {"initialize", *(t.model_fields["method"].default for t in handlers)}
         )
@@ -98,7 +88,6 @@ class McpServer(FastMCP):
                 if isinstance(request, types.CallToolRequest):
                     self._require_tool(request.params.name)
                 result = await handler(request)
-                # Tool failures are returned to the model as results, not raised.
                 if isinstance(result.root, types.CallToolResult) and result.root.isError:
                     observation.outcome = "tool_error"
                 return result
@@ -106,12 +95,11 @@ class McpServer(FastMCP):
         return wrapper
 
     def _require_tool(self, name: str) -> None:
-        # Checked before the SDK's handler, which would turn this into a tool result.
         if self._tool_manager.get_tool(name) is None:
             raise protocol_error(ErrorCode.INVALID_INPUT, "unknown tool")
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
-        """Run a tool. Failures become results the model can read and recover from."""
+        # Tool failures go back as results so the model can recover.
         try:
             return await super().call_tool(name, arguments)
         except Exception as exc:
@@ -123,7 +111,6 @@ class McpServer(FastMCP):
             )
 
     async def read_resource(self, uri: AnyUrl | str) -> Any:
-        """Read a resource. Failures become JSON-RPC errors, as the MCP specification asks."""
         manager = self._resource_manager
         known = any(str(r.uri) == str(uri) for r in manager.list_resources()) or any(
             t.matches(str(uri)) is not None for t in manager.list_templates()

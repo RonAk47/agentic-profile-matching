@@ -10,11 +10,9 @@ _NOISY = ("httpx", "httpcore", "openai", "groq", "chromadb", "urllib3", "mcp")
 
 
 class _WithholdMcpPayloads(logging.Filter):
-    """The MCP SDK logs raw message bodies when validation fails, and they can hold resume text or
-    search queries. Keep the event, its source and the exception type; drop the content."""
-
+    # The SDK logs raw messages on validation errors, and those can hold resume text.
     def filter(self, record: logging.LogRecord) -> bool:
-        # mcp.shared.session logs through the root logger, so the name alone is not enough.
+        # mcp.shared.session logs through the root logger.
         from_sdk = record.name.split(".")[0] == "mcp" or (
             record.name == "root" and record.module == "session"
         )

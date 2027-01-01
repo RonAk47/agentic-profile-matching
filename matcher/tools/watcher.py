@@ -22,7 +22,7 @@ Signature = tuple[str, int, int]  # file name, mtime, size
 @dataclass(frozen=True)
 class _Snapshot:
     known: dict[str, Signature]
-    # Differences not reported yet: the signature seen (None = gone) and since when.
+    # Unreported differences: signature (None = removed) and when it was first seen.
     pending: dict[str, tuple[Signature | None, float]] = field(default_factory=dict)
 
 

@@ -1,8 +1,4 @@
-"""MCP server for the resume file system: JSON-RPC 2.0 over stdio.
-
-Run with `python -m matcher.filesystem_mcp_server`; an MCP client normally starts it.
-stdout carries protocol messages only. Logs go to stderr.
-"""
+"""MCP server for the resume file system (stdio): python -m matcher.filesystem_mcp_server"""
 
 from __future__ import annotations
 
@@ -106,7 +102,6 @@ def _register_tools(server: McpServer, sandbox: FileSandbox) -> None:
 
 
 def _register_resources(server: McpServer, sandbox: FileSandbox) -> None:
-    """Read-only views of the same data, for clients that browse instead of calling tools."""
     settings = sandbox.settings
 
     @server.resource("resumes://index", mime_type="application/json")
@@ -153,7 +148,6 @@ def _register_resources(server: McpServer, sandbox: FileSandbox) -> None:
 
 
 def create_server(settings: StorageSettings) -> McpServer:
-    """Build the server. Raises FileNotFoundError if the data directory does not exist."""
     sandbox = FileSandbox(settings)
     server = McpServer(SERVER_NAME, INSTRUCTIONS)
     _register_tools(server, sandbox)
