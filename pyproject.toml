@@ -19,6 +19,8 @@ dependencies = [
     "tokenizers<1",  # chroma's MiniLM embedder calls an API removed in tokenizers 1.0
     "pydantic>=2.9,<3",
     "pydantic-settings>=2.6,<3",
+    "mcp>=1.30,<2",  # langchain-mcp-adapters 0.3 does not support mcp 2.x
+    "langchain-mcp-adapters>=0.3.2,<0.4",
     "tenacity>=9,<10",
     "pypdf>=5,<7",
     "python-docx>=1.1,<2",

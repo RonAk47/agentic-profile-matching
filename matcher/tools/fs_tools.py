@@ -12,7 +12,7 @@ from pathlib import Path
 
 from langchain_core.tools import BaseTool, ToolException, tool
 
-from matcher.config import Settings, get_settings
+from matcher.config import StorageSettings, get_settings
 from matcher.loaders import (
     SUPPORTED_SUFFIXES,
     ExtractedDocument,
@@ -37,7 +37,7 @@ class SandboxError(ValueError):
 class FileSandbox:
     """Read resumes and write reports under `settings.data_dir`, and nowhere else."""
 
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(self, settings: StorageSettings | None = None) -> None:
         self.settings = settings or get_settings()
         self.root = self.settings.data_dir.resolve(strict=True)
         self.resumes_dir = self.resolve("resumes")

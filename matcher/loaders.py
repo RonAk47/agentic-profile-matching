@@ -16,7 +16,7 @@ import pypdf
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
-from matcher.config import Settings, get_settings
+from matcher.config import StorageSettings, get_settings
 
 log = logging.getLogger(__name__)
 
@@ -139,7 +139,7 @@ def wrap_untrusted(kind: str, doc_id: str, text: str) -> str:
     return f'<{kind} id="{doc_id}">\n{safe}\n</{kind}>'
 
 
-def _read_pdf(path: Path, settings: Settings, warnings: list[str]) -> str:
+def _read_pdf(path: Path, settings: StorageSettings, warnings: list[str]) -> str:
     try:
         reader = pypdf.PdfReader(path)
         if reader.is_encrypted and reader.decrypt("") == pypdf.PasswordType.NOT_DECRYPTED:
@@ -181,7 +181,7 @@ def _docx_blocks(container, seen: set) -> Iterator[str]:
                     yield from _docx_blocks(cell, seen)
 
 
-def _read_docx(path: Path, settings: Settings, warnings: list[str]) -> str:
+def _read_docx(path: Path, settings: StorageSettings, warnings: list[str]) -> str:
     _check_zip_size(path, settings.max_docx_uncompressed_bytes)
     try:
         document = docx.Document(str(path))
@@ -190,7 +190,7 @@ def _read_docx(path: Path, settings: Settings, warnings: list[str]) -> str:
         raise CorruptFileError(f"{path.name}: unreadable .docx ({type(exc).__name__})") from exc
 
 
-def _read_plain(path: Path, settings: Settings, warnings: list[str]) -> str:
+def _read_plain(path: Path, settings: StorageSettings, warnings: list[str]) -> str:
     try:
         text = path.read_bytes().decode("utf-8-sig", errors="replace")
     except OSError as exc:
@@ -200,7 +200,7 @@ def _read_plain(path: Path, settings: Settings, warnings: list[str]) -> str:
     return text
 
 
-_PARSERS: dict[str, Callable[[Path, Settings, list[str]], str]] = {
+_PARSERS: dict[str, Callable[[Path, StorageSettings, list[str]], str]] = {
     ".pdf": _read_pdf,
     ".docx": _read_docx,
     ".md": _read_plain,
@@ -209,7 +209,7 @@ _PARSERS: dict[str, Callable[[Path, Settings, list[str]], str]] = {
 
 
 def load_document(
-    path: Path, *, settings: Settings | None = None, redact: bool = True
+    path: Path, *, settings: StorageSettings | None = None, redact: bool = True
 ) -> ExtractedDocument:
     """Extract, normalise and (by default) redact one file. Raises `LoaderError`."""
     settings = settings or get_settings()

@@ -12,12 +12,39 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 KNOWN_PROVIDERS = ("gemini", "groq", "openrouter")
 
 
-class Settings(BaseSettings):
+class StorageSettings(BaseSettings):
+    """File access and limits only. The MCP server loads this instead of `Settings`, so LLM keys
+    never become part of its configuration."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    data_dir: Path = PROJECT_ROOT / "data"
+
+    max_file_bytes: int = Field(5_000_000, gt=0)  # reject before parsing
+    max_docx_uncompressed_bytes: int = Field(50_000_000, gt=0)  # zip-bomb guard
+    max_pdf_pages: int = Field(20, ge=1)
+    max_text_chars: int = Field(50_000, ge=1_000)  # extracted text is truncated past this
+    low_quality_threshold: float = Field(0.5, ge=0.0, le=1.0)  # see loaders.text_quality
+    max_report_bytes: int = Field(1_000_000, gt=0)
+    search_max_results: int = Field(20, ge=1, le=100)
+
+    log_level: str = "INFO"
+
+    @property
+    def resumes_dir(self) -> Path:
+        return self.data_dir / "resumes"
+
+    @property
+    def reports_dir(self) -> Path:
+        return self.data_dir / "reports"
+
+
+class Settings(StorageSettings):
+    """Full application settings: storage plus LLM providers and scoring."""
 
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
@@ -37,15 +64,6 @@ class Settings(BaseSettings):
     # Candidates reviewed per Round 2 LLM call; fewer calls, but bigger prompts.
     analysis_batch_size: int = Field(5, ge=1, le=25)
 
-    data_dir: Path = PROJECT_ROOT / "data"
-
-    max_file_bytes: int = Field(5_000_000, gt=0)  # reject before parsing
-    max_docx_uncompressed_bytes: int = Field(50_000_000, gt=0)  # zip-bomb guard
-    max_pdf_pages: int = Field(20, ge=1)
-    max_text_chars: int = Field(50_000, ge=1_000)  # extracted text is truncated past this
-    low_quality_threshold: float = Field(0.5, ge=0.0, le=1.0)  # see loaders.text_quality
-    max_report_bytes: int = Field(1_000_000, gt=0)
-    search_max_results: int = Field(20, ge=1, le=100)
     max_jd_chars: int = Field(20_000, ge=500)
 
     w_must: float = 0.45
@@ -56,8 +74,6 @@ class Settings(BaseSettings):
     shortlist_size: int = Field(10, ge=1, le=25)
     hire_threshold: float = 0.75
     borderline_threshold: float = 0.55
-
-    log_level: str = "INFO"
 
     @field_validator("llm_providers")
     @classmethod
@@ -82,20 +98,12 @@ class Settings(BaseSettings):
         return self
 
     @property
-    def resumes_dir(self) -> Path:
-        return self.data_dir / "resumes"
-
-    @property
     def jds_dir(self) -> Path:
         return self.data_dir / "jds"
 
     @property
     def profiles_path(self) -> Path:
         return self.data_dir / "profiles.json"
-
-    @property
-    def reports_dir(self) -> Path:
-        return self.data_dir / "reports"
 
     @property
     def chroma_dir(self) -> Path:
