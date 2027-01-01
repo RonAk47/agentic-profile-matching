@@ -14,7 +14,8 @@ from typing import Any
 
 from mcp import types
 from mcp.server.fastmcp import FastMCP
-from pydantic import ValidationError
+from mcp.shared.exceptions import McpError
+from pydantic import AnyUrl, ValidationError
 
 from matcher.loaders import LoaderError
 from matcher.telemetry import observe
@@ -32,6 +33,21 @@ class ErrorCode(StrEnum):
     NOT_FOUND = "not_found"
     UNREADABLE_DOCUMENT = "unreadable_document"
     INTERNAL = "internal"
+
+
+RESOURCE_NOT_FOUND = -32002  # defined by the MCP specification; the SDK has no constant for it
+_JSONRPC_CODES = {
+    ErrorCode.INVALID_INPUT: types.INVALID_PARAMS,
+    ErrorCode.NOT_FOUND: RESOURCE_NOT_FOUND,
+    ErrorCode.UNREADABLE_DOCUMENT: types.INTERNAL_ERROR,
+    ErrorCode.INTERNAL: types.INTERNAL_ERROR,
+}
+
+
+def protocol_error(code: ErrorCode, message: str) -> McpError:
+    return McpError(
+        types.ErrorData(code=_JSONRPC_CODES[code], message=message, data={"error_code": code.value})
+    )
 
 
 def describe_error(exc: BaseException) -> tuple[ErrorCode, str]:
@@ -94,3 +110,16 @@ class McpServer(FastMCP):
                 isError=True,
                 _meta={"error_code": code.value},
             )
+
+    async def read_resource(self, uri: AnyUrl | str) -> Any:
+        """Read a resource. Failures become JSON-RPC errors, as the MCP specification asks."""
+        manager = self._resource_manager
+        known = any(str(r.uri) == str(uri) for r in manager.list_resources()) or any(
+            t.matches(str(uri)) is not None for t in manager.list_templates()
+        )
+        if not known:
+            raise protocol_error(ErrorCode.NOT_FOUND, "unknown resource")
+        try:
+            return await super().read_resource(uri)
+        except Exception as exc:
+            raise protocol_error(*describe_error(exc)) from exc

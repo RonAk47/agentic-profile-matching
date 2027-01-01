@@ -189,6 +189,20 @@ class FileSandbox:
         log.info("report_written file=%s bytes=%d", rel, len(data))
         return rel
 
+    def read_report(self, filename: str) -> str:
+        """Text of a report written by `write_report`."""
+        if not isinstance(filename, str) or not _REPORT_NAME.fullmatch(filename):
+            raise SandboxError("filename must match ^[A-Za-z0-9_-]{1,64}\\.(md|json)$")
+        path = self.resolve(Path("reports") / filename)
+        # A symlink from reports/ to a resume would serve it without contact redaction.
+        if path != self.resolve("reports") / filename or not path.is_file():
+            raise NotFoundError(f"no report named {filename}")
+        with path.open("rb") as fh:
+            data = fh.read(self.settings.max_report_bytes + 1)
+        if len(data) > self.settings.max_report_bytes:
+            raise SandboxError(f"report is over the limit of {self.settings.max_report_bytes}")
+        return data.decode("utf-8", errors="replace")
+
 
 def _guard(fn, *args):
     try:
