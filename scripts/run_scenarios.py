@@ -17,6 +17,8 @@ import logging
 import sys
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from matcher.matching_agent import TOOL_CALL_LOG
 from matcher.schemas import Intent
 
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "tests" / "scenarios"
@@ -43,6 +46,7 @@ class Expect(BaseModel):
     reply_contains_any: list[str] = Field(default_factory=list)
     reply_min_chars: int = 0
     ended: bool | None = None
+    tools_any: list[str] = Field(default_factory=list)  # at least one of these was called
 
 
 class Turn(BaseModel):
@@ -123,6 +127,30 @@ def check(expect: Expect, before: dict[str, Any], after: dict[str, Any], paused:
     return problems
 
 
+class _ToolCalls(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.INFO)
+        self.names: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.msg == TOOL_CALL_LOG:
+            self.names.append(str(record.args[0]))
+
+
+@contextmanager
+def recorded_tool_calls() -> Iterator[list[str]]:
+    # Tool calls are not kept in the graph state, so read them from the agent's log
+    logger = logging.getLogger("matcher.matching_agent")
+    handler, level = _ToolCalls(), logger.level
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    try:
+        yield handler.names
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+
+
 def run_scenario(graph, scenario: Scenario, jds_dir: Path) -> list[str]:
     config = {"configurable": {"thread_id": uuid.uuid4().hex}}
     failures: list[str] = []
@@ -131,11 +159,15 @@ def run_scenario(graph, scenario: Scenario, jds_dir: Path) -> list[str]:
         before = graph.get_state(config).values
         paused = bool(graph.get_state(config).next)
         payload = Command(resume=text) if paused else {"messages": [HumanMessage(text)]}
-        graph.invoke(payload, config)
+        with recorded_tool_calls() as called:
+            graph.invoke(payload, config)
         snap = graph.get_state(config)
         failures += [
             f"turn {n}: {p}" for p in check(turn.expect, before, snap.values, bool(snap.next))
         ]
+        wanted = turn.expect.tools_any
+        if wanted and not set(wanted) & set(called):
+            failures.append(f"turn {n}: called {called or 'no tools'}, expected one of {wanted}")
     return failures
 
 

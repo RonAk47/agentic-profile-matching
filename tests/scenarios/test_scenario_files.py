@@ -8,6 +8,7 @@ import pytest
 from langchain_core.messages import AIMessage
 from pydantic import ValidationError
 
+from matcher.matching_agent import DATABASE_TOOLS, FILE_TOOLS
 from matcher.schemas import Intent, RequirementsPatch, SkillRequirement
 from scripts.run_scenarios import (
     Expect,
@@ -18,7 +19,7 @@ from scripts.run_scenarios import (
     run_scenario,
     turn_text,
 )
-from tests.fakes import BACKEND_JD
+from tests.fakes import BACKEND_JD, tool_call
 
 JDS_DIR = Path(__file__).resolve().parents[2] / "data" / "jds"
 
@@ -102,6 +103,33 @@ def test_runner_drives_the_graph_offline(make_session, llms):
         ],
     )
     assert run_scenario(make_session().graph, scenario, JDS_DIR) == []
+
+
+@pytest.mark.parametrize(
+    ("expected", "failures"),
+    [
+        (["search_resumes"], []),
+        (["query_candidates"], ["turn 2: called ['search_resumes'], expected one of "]),
+    ],
+)
+def test_runner_checks_which_tools_were_called(make_session, llms, expected, failures):
+    llms.intents = [Intent.CHAT]
+    llms.tool_replies = [tool_call("search_resumes", {"query": "Kafka"}, "t1"), AIMessage("ok")]
+    scenario = Scenario(
+        name="tools",
+        description="fake LLMs",
+        turns=[Turn(say=BACKEND_JD), Turn(say="who?", expect=Expect(tools_any=expected))],
+    )
+    problems = run_scenario(make_session().graph, scenario, JDS_DIR)
+    assert len(problems) == len(failures)
+    assert all(p.startswith(f) for p, f in zip(problems, failures, strict=True))
+
+
+def test_scenarios_expect_tools_the_agent_really_has():
+    expected = {t for sc in load_scenarios() for turn in sc.turns for t in turn.expect.tools_any}
+    assert expected & set(FILE_TOOLS)
+    assert expected & set(DATABASE_TOOLS)
+    assert expected <= {*FILE_TOOLS, *DATABASE_TOOLS}
 
 
 @pytest.mark.integration

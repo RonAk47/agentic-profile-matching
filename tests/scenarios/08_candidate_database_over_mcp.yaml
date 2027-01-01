@@ -1,0 +1,11 @@
+name: candidate_database_over_mcp
+description: Ask questions about the whole pool, answered by the candidate database MCP server
+turns:
+  - jd: backend_python.md
+    expect: {intent: [new_search], new_report: true}
+  - say: Across every candidate in the database, which skills are the most common? Give me the counts.
+    expect: {new_report: false, tools_any: [skill_statistics, query_candidates], reply_min_chars: 40}
+  - say: How many candidates in the database have at least 5 years of experience and know Python?
+    expect: {new_report: false, tools_any: [query_candidates], reply_min_chars: 10}
+  - say: done
+    expect: {ended: true}

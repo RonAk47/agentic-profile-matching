@@ -65,6 +65,7 @@ StructuredFactory = Callable[[type], Runnable]
 ToolLLMFactory = Callable[[Sequence[BaseTool]], Runnable]
 
 MAX_TOOL_STEPS = 4
+TOOL_CALL_LOG = "tool_call tool=%s"
 # Not watch_directory or batch_process: a chat turn should not block or read in bulk.
 FILE_TOOLS = ("list_resumes", "read_resume", "search_files", "write_report")
 DATABASE_TOOLS = ("query_candidates", "skill_statistics")
@@ -471,7 +472,7 @@ def build_graph(
                 convo.append(reply)
                 for call in reply.tool_calls:
                     t = by_name.get(call["name"])
-                    log.info("tool_call tool=%s", call["name"])
+                    log.info(TOOL_CALL_LOG, call["name"])
                     output = t.invoke(call["args"]) if t else f"Unknown tool {call['name']}."
                     convo.append(ToolMessage(str(output), tool_call_id=call["id"]))
             reply = model.invoke(convo)

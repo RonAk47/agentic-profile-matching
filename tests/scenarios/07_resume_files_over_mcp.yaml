@@ -1,0 +1,11 @@
+name: resume_files_over_mcp
+description: Screen a JD, then look inside the resume files and save a note through the filesystem MCP server
+turns:
+  - jd: backend_python.md
+    expect: {intent: [new_search], new_report: true}
+  - say: Search the resume files for the word "Kafka" and tell me which candidate ids mention it.
+    expect: {new_report: false, tools_any: [search_files], reply_min_chars: 20}
+  - say: Save a short markdown note listing those candidate ids as a report file called kafka-candidates.md.
+    expect: {new_report: false, tools_any: [write_report], reply_min_chars: 10}
+  - say: done
+    expect: {ended: true}
