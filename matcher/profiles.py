@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 EXTRACTOR_VERSION = "1"
+MAX_UNDATED_YEARS = 2.0
 
 KNOWN_SKILLS = frozenset(
     {
@@ -259,15 +260,17 @@ def extract_profile(
     skills += [s for s in find_skills(doc.text) if s not in skills]
 
     intro = "\n".join(summary_lines or header)
+    worked = _merged_years(date_ranges("\n".join(experience), today))
     if m := _YEARS_RE.search(intro):
         years = float(m.group(1))
+        # A claim can't outrun the dated jobs by much; without dates there is nothing to check.
+        if worked:
+            years = min(years, worked + MAX_UNDATED_YEARS)
+    elif experience:
+        years = worked
     else:
-        scope = (
-            "\n".join(experience)
-            if experience
-            else "\n".join(header + summary_lines + sections.get("contact", []))
-        )
-        years = _merged_years(date_ranges(scope, today))
+        scope = header + summary_lines + sections.get("contact", [])
+        years = _merged_years(date_ranges("\n".join(scope), today))
     years = min(years, 50.0)
 
     headline, location = _headline_and_location(header, sections.get("contact", []))

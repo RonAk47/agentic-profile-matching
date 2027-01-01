@@ -64,17 +64,20 @@ def doc_id_for(path: Path) -> str:
 
 # C0 controls except \t \n, plus DEL. \r is handled separately.
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-# Zero-width and bidi-override characters: invisible, and used to hide injected text.
-_INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+# Characters that render as nothing (zero-width, bidi, tag, filler): used to hide injected text.
+_INVISIBLE = re.compile(
+    r"[\u00ad\u034f\u061c\u115f\u1160\u180b-\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f"
+    r"\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0000-\U000e0fff]"
+)
+_LINE_BREAK = re.compile(r"\r\n|[\r\u0085\u2028\u2029]")
 _SPACES = re.compile(r"[ \t\u00a0]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
 
 
 def normalize_text(text: str) -> str:
     """NFKC, drop control/invisible characters, collapse runs of spaces and blank lines."""
-    text = unicodedata.normalize("NFKC", text)
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = _INVISIBLE.sub("", text)
+    text = unicodedata.normalize("NFKC", _INVISIBLE.sub("", text))
+    text = _LINE_BREAK.sub("\n", text)
     text = _CONTROL.sub(" ", text)
     lines = (_SPACES.sub(" ", line).strip() for line in text.split("\n"))
     return _BLANK_LINES.sub("\n\n", "\n".join(lines)).strip()
@@ -100,17 +103,37 @@ def text_quality(text: str) -> float:
 
 # Bounded quantifiers keep matching linear on adversarial input.
 _URL = re.compile(
-    r"(?:https?://|www\.)[^\s<>\"']{1,2000}"
-    r"|\b(?:linkedin\.com|github\.com|gitlab\.com)/[^\s<>\"']{1,200}",
+    r"(?:h(?:tt|xx)ps?://|www\.)[^\s<>\"']{1,2000}"
+    # No .net or .io here: "ASP.NET/C#" and "socket.io/redis" are skills.
+    r"|\b(?:[\w-]{1,63}\.){1,4}(?:com|org|ly|me|dev|app)/[^\s<>\"']{1,200}",
     re.IGNORECASE,
 )
 _EMAIL = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}")
-_PHONE_CANDIDATE = re.compile(r"(?<![\w+])\+?\(?\d[\d \t().-]{5,22}\d(?![\w])")
-_LOCAL_PHONE = re.compile(r"\d{3}[-.]\d{4}")  # 456-7890: area code split off by layout
+_TLD = r"(?:com|org|edu|io|dev|co|in|de|uk|me|ai|info)"
+# "jane [at] example [dot] com", "jane at example dot com"
+_SPELLED_EMAIL = re.compile(
+    r"[\w.+-]{1,64}\s{0,3}[\[({]\s?at\s?[\])}]\s{0,3}[\w-]{1,63}"
+    r"(?:(?:\.|\s{0,3}[\[({]\s?dot\s?[\])}]\s{0,3}|\s{1,3}dot\s{1,3})[\w-]{1,63}){1,4}"
+    rf"|[\w.+-]{{1,64}} at [\w-]{{1,63}}(?: dot [\w-]{{1,63}}){{0,3}} dot {_TLD}\b",
+    re.IGNORECASE,
+)
+# Lower case only, so "Engineer @ Booking.com" keeps its title and employer.
+_SPACED_EMAIL = re.compile(
+    r"\b[a-z0-9._+-]{1,64} {0,3}@ {0,3}[a-z0-9-]{1,63}"
+    rf"(?: {{0,3}}\. {{0,3}}[a-z0-9-]{{1,63}}){{0,3}} {{0,3}}\. {{0,3}}(?:{_TLD}|net)\b"
+)
+_DASH = r"\-\u2010-\u2015\u2212"
+_PHONE_CANDIDATE = re.compile(rf"(?<![\w+])\+?\(?\d[\d \t().{_DASH}]{{5,22}}\d(?![\w])")
+_SLASH_PHONE = re.compile(rf"(?<![\w/])\(?\d{{3}}\)? ?/ ?\d{{3}} ?[/{_DASH} ] ?\d{{4}}(?![\w/])")
+_LOCAL_PHONE = re.compile(rf"\d{{3}}[.{_DASH}]\d{{4}}")  # 456-7890: area code split off by layout
+_DATE = r"(?:\d{1,2}[./-])?(?:19|20)\d{2}(?:[./-]\d{1,2})?"
+_DATE_SPAN = re.compile(rf"(?<!\d){_DATE}\s*[{_DASH}]\s*{_DATE}(?!\d)")
 
 
 def _phone_or_keep(match: re.Match[str]) -> str:
     s = match.group(0)
+    if not s.startswith("+") and _DATE_SPAN.search(s):
+        return s  # "01.2019 - 05.2021" has as many digits as a phone number
     digits = sum(c.isdigit() for c in s)
     # 10-15 digits is a full phone number; "+" marks an international number even when
     # short (e.g. +1-555-0142). Year ranges like "2019 - 2021" have 8 digits and no "+".
@@ -122,7 +145,9 @@ def _phone_or_keep(match: re.Match[str]) -> str:
 def redact_contacts(text: str) -> str:
     """Replace emails, URLs and phone numbers. Names are kept."""
     text = _URL.sub("[URL]", text)
-    text = _EMAIL.sub("[EMAIL]", text)
+    for pattern in (_EMAIL, _SPELLED_EMAIL, _SPACED_EMAIL):
+        text = pattern.sub("[EMAIL]", text)
+    text = _SLASH_PHONE.sub("[PHONE]", text)
     return _PHONE_CANDIDATE.sub(_phone_or_keep, text)
 
 
