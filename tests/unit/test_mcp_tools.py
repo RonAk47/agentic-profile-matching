@@ -80,7 +80,7 @@ def test_names_descriptions_and_arguments_match(settings, old_tools):
             return (await session.list_tools()).tools
 
     tools = {t.name: t for t in anyio.run(run)}
-    assert tools.keys() == old_tools.keys()
+    assert tools.keys() >= old_tools.keys()
     for name, old in old_tools.items():
         schema = old.get_input_schema().model_json_schema()
         assert tools[name].description == old.description

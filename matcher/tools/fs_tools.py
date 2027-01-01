@@ -67,7 +67,7 @@ class FileSandbox:
     def _relative(self, path: Path) -> str:
         return path.relative_to(self.root).as_posix()
 
-    def _resume_files(self) -> dict[str, Path]:
+    def resume_files(self) -> dict[str, Path]:
         """Map candidate_id -> file for every supported resume inside the sandbox."""
         if not self.resumes_dir.is_dir():
             return {}
@@ -99,20 +99,26 @@ class FileSandbox:
                 "format": path.suffix[1:].lower(),
                 "size_bytes": path.stat().st_size,
             }
-            for cid, path in self._resume_files().items()
+            for cid, path in self.resume_files().items()
         ]
 
-    def load(self, candidate_id: str) -> ExtractedDocument:
-        """Extracted, redacted text for one candidate (cached)."""
+    def load(self, candidate_id: str, files: dict[str, Path] | None = None) -> ExtractedDocument:
+        """Extracted, redacted text for one candidate (cached).
+
+        Pass `files` from `resume_files()` to avoid rescanning the folder for every id.
+        """
         if not isinstance(candidate_id, str) or not _CANDIDATE_ID.fullmatch(candidate_id):
             raise SandboxError("candidate_id must match ^[a-z0-9_]{1,64}$")
-        path = self._resume_files().get(candidate_id)
+        path = (self.resume_files() if files is None else files).get(candidate_id)
         if path is None:
             raise NotFoundError(f"no resume for candidate_id {candidate_id}")
         return self._load_path(path)
 
     def _load_path(self, path: Path) -> ExtractedDocument:
-        stat = path.stat()
+        try:
+            stat = path.stat()
+        except FileNotFoundError as exc:  # deleted after the folder was listed
+            raise NotFoundError(f"{path.name} no longer exists") from exc
         key = (stat.st_mtime_ns, stat.st_size)
         with self._lock:
             hit = self._cache.get(path)
@@ -125,7 +131,9 @@ class FileSandbox:
 
     def read_resume(self, candidate_id: str) -> str:
         """Resume text wrapped in `<resume id="...">` delimiters, ready for a prompt."""
-        doc = self.load(candidate_id)
+        return self.render(self.load(candidate_id))
+
+    def render(self, doc: ExtractedDocument) -> str:
         header = ""
         if doc.warnings:
             header = f"[extraction warnings: {', '.join(doc.warnings)}]\n"
@@ -139,10 +147,10 @@ class FileSandbox:
         limit = max(1, min(int(max_results), self.settings.search_max_results))
 
         hits: list[dict] = []
-        for cid, path in self._resume_files().items():
+        for cid, path in self.resume_files().items():
             try:
                 doc = self._load_path(path)
-            except LoaderError as exc:
+            except (LoaderError, NotFoundError) as exc:
                 log.warning("search_skipped candidate_id=%s error=%s", cid, type(exc).__name__)
                 continue
             # Collapse whitespace so multi-word queries match across line breaks.

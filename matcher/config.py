@@ -32,6 +32,10 @@ class StorageSettings(BaseSettings):
     max_report_bytes: int = Field(1_000_000, gt=0)
     search_max_results: int = Field(20, ge=1, le=100)
 
+    batch_max_files: int = Field(100, ge=1, le=1_000)
+    batch_concurrency: int = Field(4, ge=1, le=32)
+    batch_max_chars: int = Field(500_000, ge=1_000)  # total resume text in one response
+
     log_level: str = "INFO"
 
     @property
