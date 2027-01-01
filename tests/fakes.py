@@ -90,6 +90,14 @@ class FakeIndex:
             for i, cid in enumerate(ids)
         ]
 
+    def similarities(self, query):
+        self.queries.append(query)
+        if self.error:
+            raise self.error
+        return {
+            cid: max(round(0.9 - i * 0.05, 3), 0) for i, cid in enumerate(sorted(self.profiles))
+        }
+
 
 def batch_ids(messages) -> list[str]:
     last = messages[-1].text

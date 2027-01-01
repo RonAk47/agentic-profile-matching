@@ -346,9 +346,8 @@ def build_graph(
         errors = list(state.get("errors", []))
         similarities: dict[str, float] = {}
         try:
-            k = min(settings.search_max_results, max(len(profiles), 1))
-            matches = index.search(search_query(req), k)
-            similarities = {m.candidate_id: m.semantic_similarity for m in matches}
+            # Everyone gets a similarity; a top-k cut would score the rest as 0.
+            similarities = index.similarities(search_query(req))
         except Exception as exc:
             # Keyword scoring still works without the vector index.
             log.warning("search_failed error=%s", type(exc).__name__)

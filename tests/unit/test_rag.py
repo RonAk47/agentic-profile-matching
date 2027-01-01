@@ -98,3 +98,21 @@ def test_sync_updates_and_deletes(make_settings, corpus) -> None:
 
 def test_empty_index_returns_nothing(make_settings) -> None:
     assert ResumeIndex(make_settings()).search("react developer") == []
+    assert ResumeIndex(make_settings()).similarities("react developer") == {}
+
+
+def test_similarities_cover_every_resume_and_agree_with_search(corpus) -> None:
+    index, profiles, _ = corpus
+    similarities = index.similarities("machine learning engineer")
+    assert similarities.keys() == profiles.keys()
+    assert all(0 <= s <= 1 for s in similarities.values())
+    for match in index.search("machine learning engineer", k=5):
+        assert match.semantic_similarity == pytest.approx(
+            similarities[match.candidate_id], abs=1e-3
+        )
+
+
+@pytest.mark.parametrize("query", ["", "x", "a" * 501])
+def test_similarities_refuse_bad_queries(corpus, query) -> None:
+    with pytest.raises(SearchError):
+        corpus[0].similarities(query)

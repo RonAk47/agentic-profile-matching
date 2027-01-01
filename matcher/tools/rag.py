@@ -118,6 +118,20 @@ class ResumeIndex:
         log.info("rag_search k=%d returned=%d filtered=%s", k, len(matches), bool(where or wanted))
         return matches
 
+    def similarities(self, query: str) -> dict[str, float]:
+        """Similarity for every indexed resume, so ranking never treats "not in top k" as 0."""
+        query = (query or "").strip()
+        if not _MIN_QUERY <= len(query) <= _MAX_QUERY:
+            raise SearchError(f"query must be {_MIN_QUERY}-{_MAX_QUERY} characters")
+        total = self.count()
+        if total == 0:
+            return {}
+        result = self._collection.query(query_texts=[query], n_results=total, include=["distances"])
+        return {
+            cid: min(max(1 - dist, 0), 1)
+            for cid, dist in zip(result["ids"][0], result["distances"][0], strict=True)
+        }
+
 
 def _metadata(p: CandidateProfile, doc: str) -> dict:
     return {

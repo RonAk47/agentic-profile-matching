@@ -218,24 +218,21 @@ def decide(
     return Recommendation(
         candidate_id=score.candidate_id,
         decision=decision,
-        confidence=confidence(score, analysis, settings),
+        confidence=confidence(score, settings),
         rationale="",
     )
 
 
-def confidence(score: CandidateScore, analysis: DeepAnalysis | None, settings: Settings) -> float:
+def confidence(score: CandidateScore, settings: Settings) -> float:
     """Higher the further the total sits from a decision threshold.
 
-    A score right on a boundary is 0.5; 0.2 or more away is 1.0. Without a usable deep
-    analysis we only have the keyword screen, so knock 0.2 off.
+    A score right on a boundary is 0.5; 0.2 or more away is 1.0. Measured in
+    docs/evaluation.md, which is also why there is no penalty for a missing deep analysis.
     """
     gap = min(
         abs(score.total - t) for t in (settings.hire_threshold, settings.borderline_threshold)
     )
-    value = 0.5 + 0.5 * min(gap / 0.2, 1.0)
-    if analysis is None or analysis.error:
-        value -= 0.2
-    return _r(min(max(value, 0.0), 1.0))
+    return _r(0.5 + 0.5 * min(gap / 0.2, 1.0))
 
 
 def diff_rankings(old: list[CandidateScore], new: list[CandidateScore]) -> list[RankChange]:

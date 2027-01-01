@@ -224,12 +224,9 @@ def test_decide_rules(req, settings, total, missing, verdicts, want) -> None:
 
 
 def test_confidence(settings) -> None:
-    a = analysis()
-    assert scoring.confidence(card("c", 1, 0.75), a, settings) == 0.5
-    assert scoring.confidence(card("c", 1, 0.95), a, settings) == 1.0
-    assert scoring.confidence(card("c", 1, 0.65), a, settings) == 0.75
-    assert scoring.confidence(card("c", 1, 0.95), None, settings) == 0.8
-    assert scoring.confidence(card("c", 1, 0.75), analysis(error="x"), settings) == 0.3
+    assert scoring.confidence(card("c", 1, 0.75), settings) == 0.5
+    assert scoring.confidence(card("c", 1, 0.95), settings) == 1.0
+    assert scoring.confidence(card("c", 1, 0.65), settings) == 0.75
 
 
 # --- Ranking diff --------------------------------------------------------------------------

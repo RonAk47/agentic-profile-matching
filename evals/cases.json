@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "id": "backend_python",
+      "requirements": {
+        "title": "Backend Engineer (Python)",
+        "must_have": [
+          {"skill": "python", "min_years": 4}, {"skill": "fastapi"}, {"skill": "postgresql"}, {"skill": "aws"}
+        ],
+        "nice_to_have": [
+          {"skill": "docker"}, {"skill": "redis"}, {"skill": "kafka"}, {"skill": "ci/cd"}, {"skill": "kubernetes"}
+        ],
+        "min_years_experience": 4,
+        "seniority": "mid"
+      },
+      "rubric": {
+        "core": {"any_of": ["python"], "min_years": 4},
+        "must": [["fastapi", "django", "flask"], ["postgresql"], ["aws"]],
+        "min_total_years": 4
+      }
+    },
+    {
+      "id": "devops_aws",
+      "requirements": {
+        "title": "DevOps Engineer (AWS)",
+        "must_have": [{"skill": "aws"}, {"skill": "kubernetes"}, {"skill": "terraform"}, {"skill": "docker"}],
+        "nice_to_have": [
+          {"skill": "prometheus"}, {"skill": "linux"}, {"skill": "python"}, {"skill": "ci/cd"}, {"skill": "helm"}
+        ],
+        "min_years_experience": 4,
+        "seniority": "senior"
+      },
+      "rubric": {
+        "core": {"family": "devops", "min_years": 4},
+        "must": [["aws"], ["kubernetes"], ["terraform"], ["docker"]],
+        "min_total_years": 4
+      }
+    },
+    {
+      "id": "ml_engineer",
+      "requirements": {
+        "title": "Machine Learning Engineer",
+        "must_have": [
+          {"skill": "machine learning", "min_years": 3}, {"skill": "python"}, {"skill": "pytorch"},
+          {"skill": "docker"}, {"skill": "mlflow"}
+        ],
+        "nice_to_have": [
+          {"skill": "aws"}, {"skill": "kubernetes"}, {"skill": "nlp"}, {"skill": "scikit-learn"}, {"skill": "sql"}
+        ],
+        "min_years_experience": 3,
+        "seniority": "mid"
+      },
+      "rubric": {
+        "core": {"family": "ml", "min_years": 3},
+        "must": [["python"], ["pytorch"], ["docker"], ["mlflow"]],
+        "min_total_years": 3
+      }
+    },
+    {
+      "id": "senior_frontend_react",
+      "requirements": {
+        "title": "Senior Frontend Engineer (React)",
+        "must_have": [
+          {"skill": "react", "min_years": 3}, {"skill": "typescript"}, {"skill": "javascript"},
+          {"skill": "html"}, {"skill": "css"}, {"skill": "rest apis"}
+        ],
+        "nice_to_have": [
+          {"skill": "next.js"}, {"skill": "graphql"}, {"skill": "redux"}, {"skill": "jest"}, {"skill": "aws"}
+        ],
+        "min_years_experience": 5,
+        "seniority": "senior"
+      },
+      "rubric": {
+        "core": {"any_of": ["react"], "min_years": 3},
+        "must": [["typescript"], ["javascript"], ["html"], ["css"], ["rest apis"]],
+        "min_total_years": 5
+      }
+    }
+  ]
+}
