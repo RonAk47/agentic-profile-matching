@@ -24,6 +24,7 @@ from matcher.mcp_runtime import McpServer
 from matcher.mcp_stdio import serve_stdio
 from matcher.tools.batch import process_batch
 from matcher.tools.fs_tools import FileSandbox
+from matcher.tools.watcher import ResumeWatcher
 
 log = logging.getLogger(__name__)
 
@@ -40,6 +41,8 @@ OVERWRITES = types.ToolAnnotations(
 
 
 def _register_tools(server: McpServer, sandbox: FileSandbox) -> None:
+    watcher = ResumeWatcher(sandbox)
+
     # Docstrings here are sent to the client as tool descriptions.
     async def list_resumes() -> str:
         """List every resume on file as JSON: candidate_id, format and size_bytes."""
@@ -79,12 +82,23 @@ def _register_tools(server: McpServer, sandbox: FileSandbox) -> None:
         result = await process_batch(sandbox, candidate_ids, include_text, ctx.report_progress)
         return json.dumps(result, ensure_ascii=False)
 
+    async def watch_directory(cursor: str | None = None, timeout_seconds: float = 30) -> str:
+        """Wait for resumes to be added, changed or removed, then return their candidate_ids.
+
+        Returns JSON: added, changed, removed, pending, timed_out and cursor. The first call
+        starts from the current files. Pass the returned cursor to the next call so nothing in
+        between is missed. Files still being copied count as pending until they stop changing.
+        Use timeout_seconds 0 to check without waiting.
+        """
+        return json.dumps(await watcher.watch(cursor, timeout_seconds))
+
     for fn, hints in (
         (list_resumes, READ_ONLY),
         (read_resume, READ_ONLY),
         (search_files, READ_ONLY),
         (write_report, OVERWRITES),
         (batch_process, READ_ONLY),
+        (watch_directory, READ_ONLY),
     ):
         server.add_tool(
             fn, description=inspect.getdoc(fn), annotations=hints, structured_output=False
@@ -133,6 +147,7 @@ def _register_resources(server: McpServer, sandbox: FileSandbox) -> None:
                 "search_max_results": settings.search_max_results,
                 "batch_max_files": settings.batch_max_files,
                 "batch_max_chars": settings.batch_max_chars,
+                "watch_max_seconds": settings.watch_max_seconds,
             }
         )
 

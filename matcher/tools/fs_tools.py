@@ -67,10 +67,11 @@ class FileSandbox:
     def _relative(self, path: Path) -> str:
         return path.relative_to(self.root).as_posix()
 
-    def resume_files(self) -> dict[str, Path]:
+    def resume_files(self, log_skips: bool = True) -> dict[str, Path]:
         """Map candidate_id -> file for every supported resume inside the sandbox."""
         if not self.resumes_dir.is_dir():
             return {}
+        level = logging.WARNING if log_skips else logging.DEBUG
         found: dict[str, Path] = {}
         for entry in sorted(self.resumes_dir.iterdir()):
             if entry.name.startswith(".") or entry.suffix.lower() not in SUPPORTED_SUFFIXES:
@@ -78,29 +79,35 @@ class FileSandbox:
             try:
                 path = self.resolve(entry.relative_to(self.root))
             except SandboxError:
-                log.warning("skipped_outside_sandbox file=%s", entry.name)
+                log.log(level, "skipped_outside_sandbox file=%s", entry.name)
                 continue
             if not path.is_file():
                 continue
             cid = doc_id_for(entry)
             if not cid:
-                log.warning("skipped_no_id file=%s", entry.name)
+                log.log(level, "skipped_no_id file=%s", entry.name)
             elif cid in found:
-                log.warning("skipped_duplicate_id candidate_id=%s file=%s", cid, entry.name)
+                log.log(level, "skipped_duplicate_id candidate_id=%s file=%s", cid, entry.name)
             else:
                 found[cid] = path
         return found
 
     def list_resumes(self) -> list[dict]:
-        return [
-            {
-                "candidate_id": cid,
-                "file": self._relative(path),
-                "format": path.suffix[1:].lower(),
-                "size_bytes": path.stat().st_size,
-            }
-            for cid, path in self.resume_files().items()
-        ]
+        resumes = []
+        for cid, path in self.resume_files().items():
+            try:
+                size = path.stat().st_size
+            except FileNotFoundError:  # deleted after the folder was listed
+                continue
+            resumes.append(
+                {
+                    "candidate_id": cid,
+                    "file": self._relative(path),
+                    "format": path.suffix[1:].lower(),
+                    "size_bytes": size,
+                }
+            )
+        return resumes
 
     def load(self, candidate_id: str, files: dict[str, Path] | None = None) -> ExtractedDocument:
         """Extracted, redacted text for one candidate (cached).

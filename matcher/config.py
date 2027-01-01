@@ -36,6 +36,10 @@ class StorageSettings(BaseSettings):
     batch_concurrency: int = Field(4, ge=1, le=32)
     batch_max_chars: int = Field(500_000, ge=1_000)  # total resume text in one response
 
+    watch_poll_seconds: float = Field(1.0, ge=0.05, le=60)
+    watch_settle_seconds: float = Field(2.0, ge=0, le=60)  # unchanged this long = fully copied
+    watch_max_seconds: float = Field(50.0, gt=0, le=600)  # keep under the client's timeout
+
     log_level: str = "INFO"
 
     @property
