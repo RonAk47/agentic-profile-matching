@@ -15,9 +15,9 @@ from matcher.config import get_settings
 from matcher.llm import LLMConfigError
 from matcher.logging_setup import configure_logging
 from matcher.matching_agent import build_graph
+from matcher.mcp_client import McpClient
 from matcher.profiles import load_profiles
 from matcher.schemas import DeepAnalysis, MatchReport, RankChange, Recommendation
-from matcher.tools.fs_tools import FileSandbox
 from matcher.tools.rag import ResumeIndex
 
 log = logging.getLogger(__name__)
@@ -89,9 +89,7 @@ def load_engine():
     if not profiles:
         return None
     index = ResumeIndex(settings)
-    return build_graph(
-        profiles=profiles, index=index, settings=settings, sandbox=FileSandbox(settings)
-    )
+    return build_graph(profiles=profiles, index=index, settings=settings, files=McpClient(settings))
 
 
 def render_candidate(score, rec: Recommendation | None, analysis: DeepAnalysis | None) -> None:

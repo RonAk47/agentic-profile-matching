@@ -36,6 +36,7 @@ from langgraph.types import Send, interrupt
 from matcher import prompts, schemas
 from matcher.config import Settings, get_settings
 from matcher.llm import chat_llm, structured_llm, tool_llm
+from matcher.mcp_client import McpClient, McpClientError
 from matcher.schemas import (
     CandidateProfile,
     CandidateScore,
@@ -52,7 +53,6 @@ from matcher.schemas import (
     RouteDecision,
 )
 from matcher.scoring import decide, describe_change, diff_rankings, rank_scores, rescore, screen
-from matcher.tools.fs_tools import FileSandbox, make_fs_tools
 from matcher.tools.matching_tools import (
     MatchContext,
     extract_requirements,
@@ -67,6 +67,8 @@ StructuredFactory = Callable[[type], Runnable]
 ToolLLMFactory = Callable[[Sequence[BaseTool]], Runnable]
 
 MAX_TOOL_STEPS = 4
+# Not watch_directory or batch_process: a chat turn should not block or read in bulk.
+FILE_TOOLS = ("list_resumes", "read_resume", "search_files", "write_report")
 FEEDBACK_PROMPT = "Refine the search, compare candidates, ask for interview questions, or say done."
 
 
@@ -236,6 +238,17 @@ def summarize(report: MatchReport, changes: list[RankChange], errors: list[str])
     return "\n".join(lines)
 
 
+def _file_tools(files: McpClient | None) -> list[BaseTool]:
+    if files is None:
+        return []
+    try:
+        return files.tools(FILE_TOOLS)
+    except McpClientError as exc:
+        # The other tools still work, so answer without files instead of failing the turn.
+        log.warning("event=mcp_tools_unavailable error=%s", type(exc).__name__)
+        return []
+
+
 def build_graph(
     *,
     profiles: dict[str, CandidateProfile],
@@ -244,10 +257,10 @@ def build_graph(
     chat: Runnable | None = None,
     structured: StructuredFactory | None = None,
     tool_model: ToolLLMFactory | None = None,
-    sandbox: FileSandbox | None = None,
+    files: McpClient | None = None,
     checkpointer: Any = None,
 ):
-    """Wire up the graph. LLMs, index and sandbox are injected so tests can pass fakes."""
+    """Wire up the graph. LLMs, index and MCP client are injected so tests can pass fakes."""
     settings = settings or get_settings()
 
     def _structured(schema: type) -> Runnable:
@@ -452,8 +465,7 @@ def build_graph(
         tools = make_matching_tools(
             lambda: ctx, chat=chat, structured=structured, settings=settings
         ) + make_rag_tools(index)
-        if sandbox is not None:
-            tools += make_fs_tools(sandbox)
+        tools += _file_tools(files)
         by_name = {t.name: t for t in tools}
         model = _tool_model(tools)
 

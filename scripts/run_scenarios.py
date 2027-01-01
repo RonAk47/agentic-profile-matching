@@ -142,8 +142,8 @@ def run_scenario(graph, scenario: Scenario, jds_dir: Path) -> list[str]:
 def build_engine(shortlist: int | None = None, cache: bool = False):
     from matcher.config import get_settings
     from matcher.matching_agent import build_graph
+    from matcher.mcp_client import McpClient
     from matcher.profiles import load_profiles
-    from matcher.tools.fs_tools import FileSandbox
     from matcher.tools.rag import ResumeIndex
 
     settings = get_settings()
@@ -156,13 +156,14 @@ def build_engine(shortlist: int | None = None, cache: bool = False):
     profiles = load_profiles(settings.profiles_path)
     if not profiles:
         raise SystemExit("No profiles found. Run: .venv/bin/python scripts/ingest.py")
+    files = McpClient(settings)
     graph = build_graph(
         profiles=profiles,
         index=ResumeIndex(settings),
         settings=settings,
-        sandbox=FileSandbox(settings),
+        files=files,
     )
-    return graph, settings
+    return graph, settings, files
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -184,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    graph, settings = build_engine(args.shortlist, args.cache)
+    graph, settings, files = build_engine(args.shortlist, args.cache)
     configure_logging(settings.log_level)
     scenarios = [s for s in load_scenarios() if not args.names or s.name in args.names]
     if not scenarios:
@@ -192,19 +193,20 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     failed = 0
-    for sc in scenarios:
-        start = time.perf_counter()
-        try:
-            problems = run_scenario(graph, sc, settings.jds_dir)
-        except Exception as exc:
-            log.exception("scenario_crashed name=%s", sc.name)
-            problems = [f"crashed: {type(exc).__name__}: {exc}"]
-        took = time.perf_counter() - start
-        status = "PASS" if not problems else "FAIL"
-        print(f"[{status}] {sc.name} ({took:.0f}s) - {sc.description}")
-        for p in problems:
-            print(f"    - {p}")
-        failed += bool(problems)
+    with files:
+        for sc in scenarios:
+            start = time.perf_counter()
+            try:
+                problems = run_scenario(graph, sc, settings.jds_dir)
+            except Exception as exc:
+                log.exception("scenario_crashed name=%s", sc.name)
+                problems = [f"crashed: {type(exc).__name__}: {exc}"]
+            took = time.perf_counter() - start
+            status = "PASS" if not problems else "FAIL"
+            print(f"[{status}] {sc.name} ({took:.0f}s) - {sc.description}")
+            for p in problems:
+                print(f"    - {p}")
+            failed += bool(problems)
 
     print(f"\n{len(scenarios) - failed}/{len(scenarios)} scenarios passed")
     return 1 if failed else 0
